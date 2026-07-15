@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MindCheck — a gentle mood check-in</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="blobs" aria-hidden="true">
+    <span class="blob blob--1"></span>
+    <span class="blob blob--2"></span>
+    <span class="blob blob--3"></span>
+  </div>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <defs>
+          <linearGradient id="m-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c9b8ff"/><stop offset="1" stop-color="#a8dadc"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="6" width="40" height="34" rx="16" fill="url(#m-grad)"/>
+        <circle cx="18" cy="23" r="3" fill="#4a4569"/>
+        <circle cx="30" cy="23" r="3" fill="#4a4569"/>
+        <path d="M18 30 q6 5 12 0" stroke="#4a4569" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="13" cy="28" r="2.4" fill="#ffc4d6"/>
+        <circle cx="35" cy="28" r="2.4" fill="#ffc4d6"/>
+      </svg>
+      <span class="brand-name">MindCheck</span>
+    </a>
+    <span class="pill pill--soft">🔒 Private &amp; free</span>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Hero -->
+    <section class="hero card card--hero">
+      <div class="hero-copy">
+        <span class="eyebrow">A cozy corner for ages 15–24</span>
+        <h1>Hey, how are you <span class="wiggle">really</span> doing?</h1>
+        <p class="lede">
+          A gentle, private mood check-in — no name, no account, no judgment.
+          Take a few quiet minutes just for you. 🌱
+        </p>
+        <div class="cta-row">
+          <button class="btn btn--primary" id="start">Start my check-in</button>
+          <a class="btn btn--ghost" href="#companion">Just want to talk</a>
+        </div>
+        <p class="reassure">Takes ~3 minutes · You can stop anytime</p>
+      </div>
+
+      <!-- Mascot: Milo -->
+      <div class="mascot-stage" aria-hidden="true">
+        <svg class="mascot mascot--float" viewBox="0 0 220 220" width="230" height="230">
+          <defs>
+            <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9ccff"/><stop offset="1" stop-color="#b7e3e0"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="110" cy="196" rx="58" ry="12" fill="#8f86c9" opacity="0.18"/>
+          <!-- little leaf antenna -->
+          <path d="M110 44 C110 26 124 18 136 20 C132 34 122 42 110 44 Z" fill="#9fd6b0"/>
+          <path d="M110 44 L118 30" stroke="#7cc298" stroke-width="3" stroke-linecap="round"/>
+          <!-- body -->
+          <path d="M110 46
+                   C158 46 182 82 182 122
+                   C182 168 152 190 110 190
+                   C68 190 38 168 38 122
+                   C38 82 62 46 110 46 Z" fill="url(#body)"/>
+          <!-- belly -->
+          <ellipse cx="110" cy="132" rx="46" ry="42" fill="#ffffff" opacity="0.55"/>
+          <!-- cheeks -->
+          <circle cx="74" cy="130" r="12" fill="#ffc4d6"/>
+          <circle cx="146" cy="130" r="12" fill="#ffc4d6"/>
+          <!-- eyes -->
+          <circle cx="90" cy="112" r="8.5" fill="#4a4569"/>
+          <circle cx="130" cy="112" r="8.5" fill="#4a4569"/>
+          <circle cx="92.5" cy="109" r="2.6" fill="#fff"/>
+          <circle cx="132.5" cy="109" r="2.6" fill="#fff"/>
+          <!-- smile -->
+          <path d="M92 138 q18 16 36 0" stroke="#4a4569" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- waving hand -->
+          <g class="mascot-hand">
+            <circle cx="176" cy="120" r="13" fill="#cbbcff"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Not-a-diagnosis gentle note -->
+    <div class="note-soft" role="note">
+      <span class="note-emoji" aria-hidden="true">💛</span>
+      <p>
+        MindCheck is a friendly check-in, <strong>not a diagnosis</strong>, and can't replace a
+        professional. If you might be in danger, please reach out to someone you trust or local
+        emergency services right away.
+      </p>
+    </div>
+
+    <!-- How it works -->
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h" class="section-title">A soft little journey</h2>
+      <div class="step-cards">
+        <article class="card feature">
+          <div class="feature-icon feature-icon--lav" aria-hidden="true">🔐</div>
+          <h3>Yours &amp; private</h3>
+          <p>No login and no name. What you share stays confidential.</p>
+        </article>
+        <article class="card feature">
+          <div class="feature-icon feature-icon--mint" aria-hidden="true">🌤️</div>
+          <h3>Gentle &amp; quick</h3>
+          <p>A short, kind set of questions — go at your own pace.</p>
+        </article>
+        <article class="card feature">
+          <div class="feature-icon feature-icon--peach" aria-hidden="true">🤝</div>
+          <h3>Always supportive</h3>
+          <p>A friendly buddy that listens and points you to real help.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Screening placeholder -->
+    <section class="card screening" aria-labelledby="screen-h">
+      <div class="screening-head">
+        <h2 id="screen-h" class="section-title section-title--left">Your check-in</h2>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="prep">
+        <svg class="mascot-mini" viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+          <path d="M40 16 C60 16 68 32 68 48 C68 66 56 72 40 72 C24 72 12 66 12 48 C12 32 20 16 40 16 Z" fill="#cfe8e2"/>
+          <circle cx="31" cy="44" r="3.4" fill="#4a4569"/>
+          <circle cx="49" cy="44" r="3.4" fill="#4a4569"/>
+          <path d="M32 54 q8 6 16 0" stroke="#4a4569" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle cx="24" cy="52" r="4" fill="#ffc4d6"/><circle cx="56" cy="52" r="4" fill="#ffc4d6"/>
+        </svg>
+        <div>
+          <p class="prep-title">Milo is getting your questions ready…</p>
+          <p class="muted">The gentle PHQ-9 check-in appears here next. Your answers are scored
+            privately on the server — never in your browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Companion chat -->
+    <section id="companion" class="card chat" aria-labelledby="chat-h">
+      <div class="chat-head">
+        <svg class="avatar" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <path d="M32 10 C50 10 58 24 58 38 C58 54 46 58 32 58 C18 58 6 54 6 38 C6 24 14 10 32 10 Z" fill="#d9ccff"/>
+          <circle cx="24" cy="34" r="3.2" fill="#4a4569"/><circle cx="40" cy="34" r="3.2" fill="#4a4569"/>
+          <path d="M25 43 q7 6 14 0" stroke="#4a4569" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle cx="18" cy="41" r="3.6" fill="#ffc4d6"/><circle cx="46" cy="41" r="3.6" fill="#ffc4d6"/>
+        </svg>
+        <div>
+          <h2 id="chat-h" class="section-title section-title--left">Talk it through with Milo</h2>
+          <p class="muted muted--tight">Milo won't diagnose or prescribe — just listens and helps you find support.</p>
+        </div>
+      </div>
+
+      <div class="mood-row" role="group" aria-label="Quick feelings">
+        <button class="chip" type="button">😔 I feel low</button>
+        <button class="chip" type="button">😟 I'm anxious</button>
+        <button class="chip" type="button">😴 I can't sleep</button>
+        <button class="chip" type="button">💬 I just need to talk</button>
+      </div>
+
+      <label class="sr-only" for="message">Your message</label>
+      <textarea id="message" placeholder="Type whatever's on your mind… there's no wrong thing to say."></textarea>
+      <div class="chat-actions">
+        <button class="btn btn--primary" id="send">Send to Milo</button>
+        <span class="hint">💜 Be as honest as you like — this space is just for you.</span>
+      </div>
+      <div id="output" class="reply" aria-live="polite">
+        <span class="reply-placeholder">Milo's reply will appear here.</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>🌸 No advertising · We never sell your data · Screening data is limited to verified professionals.</p>
+      <p class="foot-small">MindCheck · a caring prototype, not a medical device</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
