@@ -25,32 +25,46 @@ private, low-stigma check-in can be a first step toward getting help.
 
 ## Features
 
+- 🌱 **PHQ-9 "gentle garden journey"** — the 9-item PHQ-9 screening presented one
+  question at a time, with a little meadow that grows a plant per completed step.
+  It's engaging but **not gamified**: the garden grows on *progress*, never on
+  *what* you answer, and there are no points, streaks, or "winning" answers.
 - 🌸 **Adorable, calming design** — soft pastels, rounded cards, and a cute cloud
   mascot ("Milo"), built entirely from self-contained inline SVG. Accessible,
   responsive, and `prefers-reduced-motion` aware.
-- 🔒 **Private by default** — no login or personal data needed to screen; no
-  advertising; no third-party data sharing.
+- 🔒 **Private by default** — no login or personal data needed to screen; scores
+  are computed on the server and not stored; no advertising; no third-party
+  sharing.
+- 💛 **Safety-first results** — a band + guidance appear after the check-in, and a
+  calm-but-serious crisis/referral card is shown whenever PHQ-9 item 9 (thoughts
+  of self-harm) is endorsed **or** the score is high.
 - 🤝 **Supportive companion chat** — a cautious buddy that listens and points to
   real help. It never diagnoses or prescribes. Uses the Gemini API when a key is
   set, and a clearly **labeled offline fallback** when it isn't.
 
-### Current status (skeleton)
+### Clinical integrity
 
-This is the **first runnable skeleton**. Working today:
+The PHQ-9 item wording, the fixed 0–3 answer scale ("Not at all → Nearly every
+day"), and the "over the last 2 weeks" frame are kept exactly as standardized —
+the game-inspired *feel* wraps the instrument without changing it. Scoring is
+**deterministic and server-side** (`/score`), never done by the browser or the
+LLM.
 
-- Fully designed landing page, "how it works" cards, and companion chat UI.
+### Current status
+
+Working today:
+
+- Landing page, "how it works" cards, and the full PHQ-9 garden journey.
+- Server-side scoring with severity bands, band guidance, and the self-harm /
+  high-score crisis pathway.
 - Companion chat wired through the backend proxy (offline fallback until a key is
   set).
 
 Not built yet (see `TASKS.md`):
 
-- PHQ-9 questionnaire form + deterministic server-side scoring (Milestone 2).
-- Band-based guidance, referral, and the self-harm/suicide crisis pathway
-  (Milestone 3).
-- Live Gemini companion with the safety-constrained system prompt (Milestone 4).
-
-The "Start my check-in" button currently scrolls to the companion, since the
-questionnaire itself is a placeholder — we don't fake a screening that isn't real.
+- Real regional crisis/referral resources (currently **placeholders**).
+- Passing the computed band into the companion's chat context (Milestone 4).
+- Scenario tests in `TESTS.md`.
 
 ## How to Run
 
@@ -77,9 +91,12 @@ GEMINI_MODEL=gemini-3.5-flash     # optional; overrides the default model
 ## Demo Flow
 
 1. Open the app — no login, no personal info requested.
-2. Read the gentle "not a diagnosis" note and privacy reassurances.
-3. Tap a mood chip (e.g. "😔 I feel low") or type a message, then **Send to Milo**.
-4. See the companion's supportive reply (offline fallback if no key is set).
+2. Press **Start my check-in** and answer the 9 PHQ-9 questions one at a time,
+   watching the little garden grow.
+3. See your severity band + gentle guidance (scored on the server). If item 9 is
+   endorsed or the score is high, a calm crisis/referral card appears.
+4. Optionally tap **Talk it through with Milo** (or a mood chip) and send a
+   message — the companion replies supportively (offline fallback if no key set).
 
 ## Safety and Limitations
 

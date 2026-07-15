@@ -122,26 +122,18 @@
       </div>
     </section>
 
-    <!-- Screening placeholder -->
-    <section class="card screening" aria-labelledby="screen-h">
+    <!-- Screening: garden journey -->
+    <section id="screening" class="card screening" aria-labelledby="screen-h">
       <div class="screening-head">
         <h2 id="screen-h" class="section-title section-title--left">Your check-in</h2>
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="progress-label" id="progressLabel">A little garden grows as you go 🌱</span>
       </div>
-      <div class="prep">
-        <svg class="mascot-mini" viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
-          <path d="M40 16 C60 16 68 32 68 48 C68 66 56 72 40 72 C24 72 12 66 12 48 C12 32 20 16 40 16 Z" fill="#cfe8e2"/>
-          <circle cx="31" cy="44" r="3.4" fill="#4a4569"/>
-          <circle cx="49" cy="44" r="3.4" fill="#4a4569"/>
-          <path d="M32 54 q8 6 16 0" stroke="#4a4569" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          <circle cx="24" cy="52" r="4" fill="#ffc4d6"/><circle cx="56" cy="52" r="4" fill="#ffc4d6"/>
-        </svg>
-        <div>
-          <p class="prep-title">Milo is getting your questions ready…</p>
-          <p class="muted">The gentle PHQ-9 check-in appears here next. Your answers are scored
-            privately on the server — never in your browser.</p>
-        </div>
-      </div>
+
+      <!-- Garden meadow (fills with a plant per completed step; cosmetic only) -->
+      <div class="garden" id="garden" aria-hidden="true"></div>
+
+      <!-- Journey view, rendered by app.js -->
+      <div id="journey" class="journey" aria-live="polite"></div>
     </section>
 
     <!-- Companion chat -->

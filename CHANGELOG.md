@@ -1,6 +1,17 @@
 # CHANGELOG
 
-## v0.1-skeleton (in progress)
+## v0.2-screening (in progress)
+
+- Built the PHQ-9 as a "gentle garden journey": one question per card, a meadow
+  that grows on progress (not on answers), standard item wording + 0–3 scale kept
+  intact.
+- Added deterministic server-side scoring (`/score`) with severity bands and
+  guidance; input is validated and not stored.
+- Added the safety pathway: a calm crisis/referral card whenever PHQ-9 item 9 is
+  endorsed or the score is high. Crisis/referral resources are placeholders.
+- Updated `README.md`, `TASKS.md`, and this changelog.
+
+## v0.1-skeleton
 
 - Wrote the initial `SPEC.md` (MindCheck youth mood screening).
 - Filled in `PLAN.md` (architecture, data flow, risks, build order) and broke
