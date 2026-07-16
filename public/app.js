@@ -1,44 +1,95 @@
-/* ---------- Companion chat (unchanged behavior) ---------- */
+/* ---------- Messenger-style chat bot ---------- */
 const sendBtn = document.getElementById("send");
 const message = document.getElementById("message");
-const output = document.getElementById("output");
+const thread = document.getElementById("thread");
+const chatForm = document.getElementById("chatForm");
 const chips = document.querySelectorAll(".chip");
 const companion = document.getElementById("companion");
 
-chips.forEach((chip) => {
-  chip.addEventListener("click", () => {
-    const text = chip.textContent.replace(/^[^\w]+/, "").trim();
-    message.value = message.value ? `${message.value} ${text}` : text;
-    message.focus();
-  });
-});
+// The most recent check-in result, shared with Milo so the chat can pick up
+// where the screening left off. Null until a check-in is completed. Not stored.
+let lastCheckin = null;
 
-async function sendMessage() {
-  const text = message.value.trim();
+// Running conversation so Milo remembers earlier turns. {role:"user"|"bot", text}
+const history = [];
+
+// Add a chat bubble to the thread and scroll it into view.
+function addBubble(role, text) {
+  const row = document.createElement("div");
+  row.className = `msg msg--${role}`;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  thread.appendChild(row);
+  thread.scrollTop = thread.scrollHeight;
+  return row;
+}
+
+// Animated "Milo is typing…" bubble; caller removes it when the reply arrives.
+function addTyping() {
+  const row = document.createElement("div");
+  row.className = "msg msg--bot";
+  row.innerHTML = `<div class="bubble bubble--typing"><span></span><span></span><span></span></div>`;
+  thread.appendChild(row);
+  thread.scrollTop = thread.scrollHeight;
+  return row;
+}
+
+// Grow the composer with its content, up to a few lines.
+function autoGrow() {
+  message.style.height = "auto";
+  message.style.height = Math.min(message.scrollHeight, 120) + "px";
+}
+
+async function sendMessage(preset) {
+  const text = (preset ?? message.value).trim();
   if (!text) { message.focus(); return; }
-  output.classList.add("is-thinking");
-  output.textContent = "Milo is thinking… 💭";
+
+  addBubble("user", text);
+  message.value = "";
+  autoGrow();
   sendBtn.disabled = true;
+  const typing = addTyping();
+
   try {
     const response = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, checkin: lastCheckin, history })
     });
     const data = await response.json();
-    output.classList.remove("is-thinking");
-    output.textContent = data.text || data.error || "Hmm, no reply came through. Try again in a moment.";
+    typing.remove();
+    const reply = data.text || data.error || "Hmm, no reply came through. Try again in a moment.";
+    addBubble("bot", reply);
+    // Only remember successful exchanges so context stays clean.
+    history.push({ role: "user", text }, { role: "bot", text: reply });
   } catch (error) {
-    output.classList.remove("is-thinking");
-    output.textContent = "It looks like the server isn't reachable. Please confirm it's running at http://localhost:3000.";
+    typing.remove();
+    addBubble("bot", "It looks like the server isn't reachable. Please confirm it's running at http://localhost:3000.");
   } finally {
     sendBtn.disabled = false;
+    message.focus();
   }
 }
-sendBtn?.addEventListener("click", sendMessage);
-message?.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") sendMessage();
+
+// Quick-reply chips send their text immediately, like a messenger app.
+chips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const text = chip.textContent.replace(/^[^\w]+/, "").trim();
+    sendMessage(text);
+  });
 });
+
+chatForm?.addEventListener("submit", (e) => { e.preventDefault(); sendMessage(); });
+message?.addEventListener("input", autoGrow);
+message?.addEventListener("keydown", (e) => {
+  // Enter sends; Shift+Enter makes a new line.
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// Milo greets the user as soon as the page loads.
+addBubble("bot", "Hi, I'm Milo 🌱 Ask me anything, or just tell me how you're doing — I'm here to chat.");
 
 /* ---------- PHQ-9 gentle garden journey ---------- */
 // Standard PHQ-9 items and answer scale — wording and 0-3 anchors are fixed so
@@ -159,6 +210,16 @@ async function submitAnswers() {
 }
 
 function renderResult(data) {
+  // Remember this result so "Talk it through with Milo" carries it into the chat.
+  lastCheckin = {
+    total: data.total,
+    band: data.band,
+    label: data.label,
+    item9Endorsed: data.item9Endorsed,
+    crisis: data.crisis
+  };
+  showCheckinBadge(data);
+
   const crisis = data.crisis ? `
     <div class="crisis-card" role="alert">
       <p class="crisis-title">💛 Please reach out — you deserve support right now</p>
@@ -186,7 +247,7 @@ function renderResult(data) {
       <p class="result-guidance">${data.guidance}</p>
       <p class="muted result-note">This is a gentle screening, not a diagnosis. A caring professional can help you understand it.</p>
       <div class="j-nav j-nav--result">
-        <button class="btn btn--primary" id="talkBtn">Talk it through with Milo</button>
+        <button class="btn btn--primary" id="talkBtn">Chat with Milo</button>
         <button class="btn btn--ghost" id="restartBtn">Start over</button>
       </div>
     </div>`;
@@ -196,6 +257,14 @@ function renderResult(data) {
     message.focus();
   });
   document.getElementById("restartBtn").addEventListener("click", startJourney);
+}
+
+// Let the chat section show that Milo can see the latest check-in.
+function showCheckinBadge(data) {
+  const badge = document.getElementById("checkinBadge");
+  if (!badge) return;
+  badge.textContent = `🌱 Milo can see your check-in: ${data.label} (${data.total}/27)`;
+  badge.hidden = false;
 }
 
 startBtn?.addEventListener("click", startJourney);

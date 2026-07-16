@@ -146,27 +146,29 @@
           <circle cx="18" cy="41" r="3.6" fill="#ffc4d6"/><circle cx="46" cy="41" r="3.6" fill="#ffc4d6"/>
         </svg>
         <div>
-          <h2 id="chat-h" class="section-title section-title--left">Talk it through with Milo</h2>
-          <p class="muted muted--tight">Milo won't diagnose or prescribe — just listens and helps you find support.</p>
+          <h2 id="chat-h" class="section-title section-title--left">Safe Space 🛋️💜</h2>
+          <p class="muted muted--tight"><span class="status-dot" aria-hidden="true"></span>Your friend Milo is waiting to talk… I'll keep ALL your secrets ^^</p>
         </div>
       </div>
 
-      <div class="mood-row" role="group" aria-label="Quick feelings">
+      <p id="checkinBadge" class="checkin-badge" hidden></p>
+
+      <!-- Messenger-style conversation thread, rendered by app.js -->
+      <div id="thread" class="thread" role="log" aria-live="polite" aria-label="Chat with Milo"></div>
+
+      <div class="mood-row" role="group" aria-label="Quick replies">
         <button class="chip" type="button">😔 I feel low</button>
         <button class="chip" type="button">😟 I'm anxious</button>
         <button class="chip" type="button">😴 I can't sleep</button>
         <button class="chip" type="button">💬 I just need to talk</button>
       </div>
 
-      <label class="sr-only" for="message">Your message</label>
-      <textarea id="message" placeholder="Type whatever's on your mind… there's no wrong thing to say."></textarea>
-      <div class="chat-actions">
-        <button class="btn btn--primary" id="send">Send to Milo</button>
-        <span class="hint">💜 Be as honest as you like — this space is just for you.</span>
-      </div>
-      <div id="output" class="reply" aria-live="polite">
-        <span class="reply-placeholder">Milo's reply will appear here.</span>
-      </div>
+      <form id="chatForm" class="composer">
+        <label class="sr-only" for="message">Your message</label>
+        <textarea id="message" rows="1" placeholder="Aa — type a message to Milo…"></textarea>
+        <button class="composer-send" id="send" type="submit" aria-label="Send message">➤</button>
+      </form>
+      <p class="hint hint--center">💜 Be as honest as you like — this space is just for you.</p>
     </section>
 
     <footer class="foot">
