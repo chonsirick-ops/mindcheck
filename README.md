@@ -38,9 +38,15 @@ private, low-stigma check-in can be a first step toward getting help.
 - 💛 **Safety-first results** — a band + guidance appear after the check-in, and a
   calm-but-serious crisis/referral card is shown whenever PHQ-9 item 9 (thoughts
   of self-harm) is endorsed **or** the score is high.
-- 🤝 **Supportive companion chat** — a cautious buddy that listens and points to
-  real help. It never diagnoses or prescribes. Uses the Gemini API when a key is
-  set, and a clearly **labeled offline fallback** when it isn't.
+- 🤝 **"Safe Space" companion chat** — a Messenger-style chat with Milo: a
+  scrollable bubble thread, quick-reply chips, a typing indicator, and
+  **multi-turn memory** so Milo holds a real back-and-forth. It never diagnoses or
+  prescribes. Uses the Gemini API when a key is set, and a clearly **labeled
+  offline fallback** when it isn't.
+- 🔗 **Check-in aware chat** — when you finish the screening, your band + score are
+  passed into the chat (with a "Milo can see your check-in" badge) so the
+  conversation picks up where the check-in left off. On an elevated-concern result,
+  Milo is nudged toward the crisis/referral pathway.
 
 ### Clinical integrity
 
@@ -57,13 +63,14 @@ Working today:
 - Landing page, "how it works" cards, and the full PHQ-9 garden journey.
 - Server-side scoring with severity bands, band guidance, and the self-harm /
   high-score crisis pathway.
-- Companion chat wired through the backend proxy (offline fallback until a key is
-  set).
+- "Safe Space" Messenger-style companion chat wired through the backend proxy,
+  with multi-turn memory (offline fallback until a key is set).
+- The computed band + score passed into the companion's chat context so Milo
+  picks up where the check-in left off.
 
 Not built yet (see `TASKS.md`):
 
 - Real regional crisis/referral resources (currently **placeholders**).
-- Passing the computed band into the companion's chat context (Milestone 4).
 - Scenario tests in `TESTS.md`.
 
 ## How to Run
@@ -95,8 +102,10 @@ GEMINI_MODEL=gemini-3.5-flash     # optional; overrides the default model
    watching the little garden grow.
 3. See your severity band + gentle guidance (scored on the server). If item 9 is
    endorsed or the score is high, a calm crisis/referral card appears.
-4. Optionally tap **Talk it through with Milo** (or a mood chip) and send a
-   message — the companion replies supportively (offline fallback if no key set).
+4. Optionally tap **Chat with Milo** (or a quick-reply chip) to open the "Safe
+   Space" chat and send a message — Milo replies supportively and remembers the
+   conversation. If you came from a check-in, Milo can see your band + score
+   (offline fallback if no key set).
 
 ## Safety and Limitations
 

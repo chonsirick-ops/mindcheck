@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## v0.3-companion (in progress)
+
+- Linked the check-in to the chat: the PHQ-9 band + score are passed into `/chat`
+  so Milo picks up where the screening left off, shown with a "Milo can see your
+  check-in" badge. Item-9 / high-score results nudge Milo toward the crisis
+  pathway.
+- Rebuilt the companion as a **Messenger-style "Safe Space" chat**: a scrollable
+  bubble thread (you right, Milo left), quick-reply chips that send instantly, an
+  animated typing indicator, and an auto-growing composer (Enter sends,
+  Shift+Enter for a new line).
+- Added **multi-turn memory** — the conversation is sent back with each message
+  and the server uses Gemini `startChat` so Milo remembers earlier turns
+  (history capped and sanitized server-side).
+- Renamed the section to **"Safe Space"** with a friendly Milo tagline.
+- Updated `README.md` and this changelog.
+
 ## v0.2-screening (in progress)
 
 - Built the PHQ-9 as a "gentle garden journey": one question per card, a meadow
