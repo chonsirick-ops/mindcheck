@@ -1,0 +1,57 @@
+/* Milo — warm but trustworthy theme (auto-injected by Slidev) */
+:root {
+  --milo-teal: #2f8f86;
+  --milo-teal-deep: #216b64;
+  --milo-teal-soft: #e4f1ef;
+  --milo-coral: #ef7f6a;
+  --milo-coral-soft: #ffe9e2;
+  --milo-cream: #fbf7f1;
+  --milo-sand: #efe7db;
+  --milo-ink: #33403e;
+  --milo-ink-soft: #6d7c79;
+}
+
+.slidev-layout {
+  background-color: var(--milo-cream);
+  color: var(--milo-ink);
+  font-family: Nunito, ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  color: var(--milo-teal-deep);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.slidev-layout h1 { line-height: 1.1; }
+.slidev-layout strong { color: var(--milo-teal-deep); }
+.slidev-layout code { color: var(--milo-teal-deep); }
+
+/* Reusable soft cards */
+.mcard {
+  background: #ffffff;
+  border: 1px solid var(--milo-sand);
+  border-radius: 1.25rem;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 12px 30px rgba(60, 80, 78, 0.06);
+}
+.m-teal  { background: var(--milo-teal-soft);  border-color: #cfe6e2; }
+.m-coral { background: var(--milo-coral-soft); border-color: #ffd8cd; }
+.m-sand  { background: var(--milo-sand);        border-color: #e4d8c6; }
+
+.m-ico { color: var(--milo-teal); }
+.m-ico-coral { color: var(--milo-coral); }
+.m-eyebrow {
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem;
+  font-weight: 800; color: var(--milo-coral);
+}
+.m-soft { color: var(--milo-ink-soft); }
+
+/* Section dividers */
+.slidev-layout.mysection { background: linear-gradient(135deg, #2f8f86, #216b64); color: #fff; }
+.slidev-layout.mysection h1,
+.slidev-layout.mysection h2 { color: #fff; }
+.slidev-layout.mysection .m-eyebrow { color: #ffd8cd; }
+
+/* Mermaid: let it breathe */
+.slidev-layout .mermaid { display: flex; justify-content: center; }

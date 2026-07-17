@@ -25,34 +25,44 @@ private, low-stigma check-in can be a first step toward getting help.
 
 ## Features
 
-- 🌱 **PHQ-9 "gentle garden journey"** — the 9-item PHQ-9 screening presented one
-  question at a time, with a little meadow that grows a plant per completed step.
-  It's engaging but **not gamified**: the garden grows on *progress*, never on
-  *what* you answer, and there are no points, streaks, or "winning" answers.
+- 📖 **PHQ-9 story check-in** — the 9-item PHQ-9 presented as "a week in the life"
+  of a character, one scene at a time. It's engaging but **not gamified**: there
+  are no points, streaks, or "winning" answers, and the narrative never changes
+  what's being asked. Item 9 (thoughts of self-harm) is deliberately shown
+  **plain**, with no story wrapper, and any non-zero answer triggers the crisis
+  interrupt immediately.
 - 🌸 **Adorable, calming design** — soft pastels, rounded cards, and a cute cloud
-  mascot ("Milo"), built entirely from self-contained inline SVG. Accessible,
-  responsive, and `prefers-reduced-motion` aware.
+  mascot ("Milo"). Accessible, responsive, and `prefers-reduced-motion` aware.
 - 🔒 **Private by default** — no login or personal data needed to screen; scores
   are computed on the server and not stored; no advertising; no third-party
   sharing.
 - 💛 **Safety-first results** — a band + guidance appear after the check-in, and a
-  calm-but-serious crisis/referral card is shown whenever PHQ-9 item 9 (thoughts
-  of self-harm) is endorsed **or** the score is high.
+  calm-but-serious crisis overlay is shown whenever PHQ-9 item 9 is endorsed
+  **or** the score is high.
 - 🤝 **"Safe Space" companion chat** — a Messenger-style chat with Milo: a
   scrollable bubble thread, quick-reply chips, a typing indicator, and
-  **multi-turn memory** so Milo holds a real back-and-forth. It never diagnoses or
-  prescribes. Uses the Gemini API when a key is set, and a clearly **labeled
-  offline fallback** when it isn't.
-- 🔗 **Check-in aware chat** — when you finish the screening, your band + score are
-  passed into the chat (with a "Milo can see your check-in" badge) so the
-  conversation picks up where the check-in left off. On an elevated-concern result,
-  Milo is nudged toward the crisis/referral pathway.
+  **multi-turn memory**. It never diagnoses or prescribes, and hard scope
+  guardrails redirect out-of-scope requests to a real professional. Uses the
+  Gemini API when a key is set, and a clearly **labeled offline fallback** when it
+  isn't.
+- 🔗 **Check-in aware chat** — your band + score are passed into the chat (with a
+  "Milo can see your check-in" badge) so the conversation picks up where the
+  check-in left off. Scores of 5+ (or any crisis flag) route you toward the chat.
+- 🧑‍⚕️ **Consent-gated professional referral** — ask to be connected to a real
+  professional. The request is **anonymous by default**: a professional sees only
+  a reference code, your screening band, and which kind of professional you'd
+  prefer. Name, contact, age, gender, and note are captured and revealed **only**
+  if you explicitly tick consent. The result panel shows you exactly what a
+  professional would see, so the consent gate is visible rather than promised.
+- 💬 **Wall of kind words** — a running ticker of short supportive messages.
+  MindCheck's own rotating set of kind words is always shown, so the wall is never
+  empty, with anyone else's added on top.
 
 ### Clinical integrity
 
 The PHQ-9 item wording, the fixed 0–3 answer scale ("Not at all → Nearly every
 day"), and the "over the last 2 weeks" frame are kept exactly as standardized —
-the game-inspired *feel* wraps the instrument without changing it. Scoring is
+the story-inspired *feel* wraps the instrument without changing it. Scoring is
 **deterministic and server-side** (`/score`), never done by the browser or the
 LLM.
 
@@ -60,18 +70,18 @@ LLM.
 
 Working today:
 
-- Landing page, "how it works" cards, and the full PHQ-9 garden journey.
-- Server-side scoring with severity bands, band guidance, and the self-harm /
-  high-score crisis pathway.
-- "Safe Space" Messenger-style companion chat wired through the backend proxy,
-  with multi-turn memory (offline fallback until a key is set).
-- The computed band + score passed into the companion's chat context so Milo
-  picks up where the check-in left off.
+- Landing page, wall of kind words, "how it works", the full PHQ-9 story check-in,
+  the Safe Space chat, and the professional referral form.
+- Server-side scoring with severity bands, band guidance, `needsSupport` routing,
+  and the item-9 / high-score crisis pathway.
+- "Safe Space" Messenger-style companion chat through the backend proxy, with
+  multi-turn memory and scope guardrails (offline fallback until a key is set).
+- Consent-gated referral with server-authoritative contact validation.
 
 Not built yet (see `TASKS.md`):
 
 - Real regional crisis/referral resources (currently **placeholders**).
-- Scenario tests in `TESTS.md`.
+- Persistence — all server state is in memory and is wiped on restart.
 
 ## How to Run
 
@@ -82,6 +92,10 @@ npm start
 
 Then open <http://localhost:3000>. It runs fine **without** an API key (companion
 uses the offline fallback).
+
+There is **no build step, linter, or test runner** for the app. `TESTS.md` holds
+**manual** scenario tests (T01–T12) to run by hand against the app — there is no
+`npm test`.
 
 ## Environment Variables
 
@@ -95,37 +109,56 @@ GEMINI_MODEL=gemini-3.5-flash     # optional; overrides the default model
 > 🔐 The API key is used **only on the server** (`server.js`). It is never sent to
 > the browser — the frontend talks to the `/chat` proxy route.
 
+## API
+
+All routes are JSON. State is in-memory and cleared on restart.
+
+| Route | Purpose |
+| --- | --- |
+| `POST /score` | Deterministic PHQ-9 scoring → total, band, guidance, `crisis`, `needsSupport`. |
+| `POST /chat` | Gemini proxy for Milo; holds the key, injects persona + check-in context. |
+| `POST /referral` | Consent-gated referral request → reference code + professional's view. |
+| `GET`/`POST` `/comments` | The wall of kind words ticker. |
+
 ## Demo Flow
 
 1. Open the app — no login, no personal info requested.
-2. Press **Start my check-in** and answer the 9 PHQ-9 questions one at a time,
-   watching the little garden grow.
+2. Press **Start my check-in** and answer the 9 PHQ-9 scenes one at a time.
 3. See your severity band + gentle guidance (scored on the server). If item 9 is
-   endorsed or the score is high, a calm crisis/referral card appears.
-4. Optionally tap **Chat with Milo** (or a quick-reply chip) to open the "Safe
-   Space" chat and send a message — Milo replies supportively and remembers the
-   conversation. If you came from a check-in, Milo can see your band + score
-   (offline fallback if no key set).
+   endorsed or the score is high, the crisis overlay appears.
+4. Tap **Chat with Milo** (or a quick-reply chip) to open the "Safe Space" chat —
+   Milo replies supportively, remembers the conversation, and can see your band +
+   score (offline fallback if no key set).
+5. Optionally submit a **referral** — try it with consent off, then on, and watch
+   the "what a professional sees" panel change.
 
 ## Safety and Limitations
 
 - A screening is **not** a diagnosis; it can produce false positives/negatives.
 - The companion must never diagnose, prescribe, or give medical/legal advice, and
-  must always defer to a qualified human professional.
+  must always defer to a qualified human professional. It is scoped to general low
+  mood for ages 15–24 only.
 - Referral and follow-up care must be handled by verified professionals; screening
   results are decision **support**, not decisions.
 - No real personal or patient data — the workshop uses synthetic / self-reported
   input only.
-- Referral/crisis resources shown in later milestones are **placeholders**; real
-  resources are region-specific and must be filled in before any real use.
+- Crisis/referral resources are **placeholders**; real resources are
+  region-specific and must be filled in before any real use.
 
 ## Files
 
 - `SPEC.md` — what we're building and why (with acceptance criteria).
 - `PLAN.md` — architecture, data flow, risks, build order.
 - `TASKS.md` — small, checkable implementation steps by milestone.
-- `TESTS.md` — scenario tests mapped to acceptance criteria.
+- `TESTS.md` — manual scenario tests mapped to acceptance criteria.
 - `CHANGELOG.md` — version history.
 - `CONSTITUTION.md` — team principles and definition of done.
-- `server.js` — Express server: static hosting + `/chat` proxy (holds the key).
-- `public/` — `index.html`, `styles.css`, `app.js` (the frontend; no secrets).
+- `CLAUDE.md` — guidance for Claude Code working in this repo.
+- `server.js` — Express server: static hosting + `/score`, `/chat`, `/referral`,
+  `/comments` (holds the key).
+- `public/` — the frontend (no secrets, no bundler):
+  - `index.html`, `app.js` (ES module), `styles.css`, `story.css`
+  - `phq9-story.config.js` — the screener **content**: scenes, scale, frame.
+    **Edit screener wording here, not in `app.js`.**
+- `presentation/` — a **separate npm project**: a Slidev deck about the app.
+- `deck/`, `logo/` — exported decks and mascot/logo source art.

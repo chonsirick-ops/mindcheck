@@ -1,0 +1,244 @@
+/* Story screener — layered on top of styles.css design tokens */
+
+.brand-logo { border-radius: 8px; }
+
+.story-head { text-align: center; }
+.story-h1 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 38px); letter-spacing: -0.01em; }
+.eyebrow {
+  display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--lav-deep);
+}
+
+/* Progress */
+.story-progress { margin-top: 16px; }
+.story-progress-bar {
+  height: 8px; border-radius: 999px; background: #eee6ff; overflow: hidden;
+}
+.story-progress-bar span {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--lav), var(--mint));
+  transition: width .35s ease;
+}
+.story-progress-label { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+
+/* Intro */
+.story-intro .scene-title { margin: 0 0 10px; font-size: 22px; }
+.story-intro .btn { margin-top: 10px; }
+
+/* Scene */
+.scene-count { font-size: 13px; font-weight: 800; color: var(--lav-deep); text-transform: uppercase; letter-spacing: .04em; }
+.scene-day { margin: 10px 0 8px; font-weight: 800; font-size: 17px; color: var(--ink); }
+.scene-text { margin: 0 0 16px; font-size: 17px; line-height: 1.65; }
+.scene-plain-note { margin: 12px 0 14px; font-size: 15.5px; color: var(--ink-soft); font-weight: 600; }
+
+/* The always-visible real PHQ-9 question */
+.scene-question {
+  background: #f7f4ff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.scene-question--plain { background: #eef7f6; border-color: var(--mint); }
+.scene-frame { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
+.scene-phq9 { margin: 0; font-size: 16.5px; font-weight: 700; }
+
+/* Choices */
+.scene-choices { display: flex; flex-direction: column; gap: 10px; }
+.scene-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+  background: #fbfaff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px 16px; color: var(--ink); transition: background .15s ease, border-color .15s ease, transform .12s ease;
+}
+.scene-choice:hover { background: #f2ecff; border-color: var(--lav); transform: translateY(-1px); }
+.scene-choice-text { font-size: 15.5px; line-height: 1.45; }
+.scene-choice-freq {
+  flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: var(--lav-deep);
+  background: #efe8ff; border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+}
+
+.scene-nav { margin-top: 16px; }
+
+/* Result */
+.result-eyebrow { font-size: 14px; color: var(--ink-soft); font-weight: 700; margin: 0 0 12px; }
+.result-badge {
+  display: flex; align-items: center; gap: 14px;
+  background: #f7f4ff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 16px 18px; margin-bottom: 14px;
+}
+.result-emoji { font-size: 34px; }
+.result-label { margin: 0; font-weight: 800; font-size: 20px; }
+.result-total { margin: 2px 0 0; color: var(--ink-soft); font-weight: 700; }
+.result-guidance { font-size: 16.5px; margin: 4px 0 14px; }
+.result-disclaimer {
+  background: #eef7f6; border: 1px solid var(--mint); border-radius: var(--radius-sm);
+  padding: 14px 18px; margin-bottom: 16px;
+}
+.result-disclaimer p { margin: 0 0 8px; font-size: 15px; }
+.result-disclaimer p:last-child { margin-bottom: 0; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.result-actions .btn { text-decoration: none; }
+
+/* Crisis interrupt overlay */
+.crisis-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(60, 50, 90, 0.45); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+/* The hidden attribute must win over the display:flex above. */
+.crisis-overlay[hidden] { display: none; }
+.crisis-modal {
+  max-width: 520px; width: 100%;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px;
+}
+.crisis-modal .crisis-card { margin-bottom: 16px; }
+.crisis-modal .btn { width: 100%; }
+
+/* ============================================================
+   VISUAL-NOVEL STAGE  ("a week with Sam")
+   The screener rendered like a cozy visual-novel game: a themed
+   scene backdrop, the character Sam, and a dialogue panel.
+   Palette (--vn-sky-a/b, --vn-accent) is set per scene from config.
+   ============================================================ */
+.vn-stage {
+  --vn-sky-a: #efe6ff;
+  --vn-sky-b: #e7dcff;
+  --vn-accent: #a58cff;
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--vn-sky-a), var(--vn-sky-b));
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.5);
+  padding: 200px 0 0;
+  transition: background .6s ease;
+  isolation: isolate;
+}
+
+/* Ambient motif — the scene's ACTIVITY. Big and clear so it can be read at a
+   glance (guitar, rain, clock…), sitting behind Sam on the left of the stage. */
+.vn-motif {
+  position: absolute;
+  top: 40px; left: 26px;
+  font-size: 128px; line-height: 1;
+  opacity: .62;
+  filter: saturate(1);
+  animation: vn-drift 9s ease-in-out infinite;
+  z-index: 0;
+  user-select: none;
+}
+@keyframes vn-drift {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50%     { transform: translateY(-12px) rotate(4deg); }
+}
+
+/* The character — enlarged so Sam's mood (the emotional half of the scene) is
+   easy to read alongside the activity motif. */
+.vn-cast {
+  position: absolute;
+  top: 18px; left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  z-index: 1;
+  filter: drop-shadow(0 8px 14px rgba(80,60,140,.22));
+  animation: vn-bob 5s ease-in-out infinite;
+}
+.vn-cast .sam { width: 100%; height: auto; display: block; }
+@keyframes vn-bob {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%     { transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Sam's face parts */
+.sam-eye { fill: #ffffff; stroke: #5b4a7a; stroke-width: 1.4; }
+.sam-eye--soft { opacity: .9; }
+.sam-pupil { fill: #4a4569; }
+.sam-eye-line { stroke: #4a4569; stroke-width: 4; stroke-linecap: round; fill: none; }
+.sam-cheek { fill: #ffb3c1; opacity: .5; }
+.sam-mouth { fill: none; stroke: #4a4569; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sam-zzz { fill: #6f639e; font-size: 20px; font-weight: 800; animation: vn-zzz 3s ease-in-out infinite; }
+.sam-zzz--2 { font-size: 15px; animation-delay: .6s; }
+@keyframes vn-zzz { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-8px); } }
+.sam-fidget { stroke: #4a4569; stroke-width: 3.4; fill: none; stroke-linecap: round; animation: vn-fidget .5s ease-in-out infinite; }
+.sam-fidget--2 { animation-delay: .25s; }
+@keyframes vn-fidget { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+
+/* Dialogue / choices panel */
+.vn-panel {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 26px clamp(16px, 4vw, 30px) 22px;
+  background: rgba(255,255,255,.9);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,.7);
+  border-radius: 30px 30px var(--radius) var(--radius);
+  box-shadow: 0 -10px 26px rgba(90,74,150,.10);
+}
+
+.vn-nameplate {
+  display: inline-block;
+  position: absolute;
+  top: -18px; left: clamp(16px, 4vw, 30px);
+  background: var(--vn-accent);
+  color: #fff;
+  font-weight: 800; font-size: 15px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(80,60,140,.28);
+  max-width: calc(100% - 60px);
+}
+.vn-progress-tag {
+  margin: 10px 0 2px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.vn-dialogue {
+  min-height: 76px;
+  margin: 6px 0 16px;
+  cursor: default;
+}
+.vn-text {
+  margin: 0;
+  font-size: 17px; line-height: 1.66; color: var(--ink);
+}
+.vn-text.is-typing::after {
+  content: "▍"; color: var(--vn-accent);
+  animation: vn-caret .8s step-end infinite;
+}
+@keyframes vn-caret { 50% { opacity: 0; } }
+.vn-subtext { margin: 12px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+
+/* Item 9 plain treatment — no story, calmer surface. Still roomy so Sam's calm
+   face reads clearly, but a touch tighter since there is no activity motif. */
+.vn-stage--plain { padding-top: 172px; }
+.vn-stage--plain .vn-panel { background: rgba(255,255,255,.94); }
+.vn-plain-note {
+  margin: 4px 0 4px;
+  font-size: 16px; line-height: 1.6; color: var(--ink-soft); font-weight: 600;
+}
+.vn-cast--calm { animation-duration: 7s; }
+
+/* VN choices sit inside the panel; reuse .scene-choice, add a hover accent */
+.vn-choices { margin-top: 4px; }
+.vn-choice { border-radius: 14px; }
+.vn-choice:hover { border-color: var(--vn-accent); background: color-mix(in srgb, var(--vn-accent) 12%, #fff); }
+.vn-choice.is-picked { border-color: var(--vn-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vn-accent) 40%, transparent); }
+.vn-choice .scene-choice-freq { color: #fff; background: var(--vn-accent); }
+
+.vn-actions { margin-top: 6px; }
+.vn-actions--nav { margin-top: 14px; }
+
+/* Intro title card */
+.vn-stage--intro .vn-panel { padding-top: 30px; }
+
+@media (max-width: 560px) {
+  .vn-cast { width: 168px; }
+  .vn-motif { font-size: 100px; top: 30px; left: 16px; }
+  .vn-stage { padding-top: 158px; }
+  .vn-stage--plain { padding-top: 138px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-progress-bar span, .scene-choice { transition: none; }
+  .vn-motif, .vn-cast, .sam-zzz, .sam-fidget, .vn-text.is-typing::after { animation: none; }
+}

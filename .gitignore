@@ -4,3 +4,7 @@
 node_modules/
 npm-debug.log*
 .DS_Store
+
+# Slidev build output — regenerate with `npm run build` / `slidev export`
+presentation/dist/
+presentation/slides-export/

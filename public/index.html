@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MindCheck — a gentle mood check-in</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="story.css" />
 </head>
 <body>
   <div class="blobs" aria-hidden="true">
@@ -12,6 +13,15 @@
     <span class="blob blob--2"></span>
     <span class="blob blob--3"></span>
   </div>
+
+  <!-- Quick jump navigation to every section -->
+  <nav class="side-nav" aria-label="Jump to a section">
+    <a class="side-link" href="#top"><span class="side-ico" aria-hidden="true">🏠</span><span class="side-label">Home</span></a>
+    <a class="side-link" href="#wall"><span class="side-ico" aria-hidden="true">💌</span><span class="side-label">Kind words</span></a>
+    <a class="side-link" href="#screening"><span class="side-ico" aria-hidden="true">📖</span><span class="side-label">Check-in</span></a>
+    <a class="side-link" href="#companion"><span class="side-ico" aria-hidden="true">💬</span><span class="side-label">Safe Space</span></a>
+    <a class="side-link" href="#referral"><span class="side-ico" aria-hidden="true">🧑‍⚕️</span><span class="side-label">Professional</span></a>
+  </nav>
 
   <!-- Top bar -->
   <header class="topbar">
@@ -37,7 +47,7 @@
   <main class="wrap">
 
     <!-- Hero -->
-    <section class="hero card card--hero">
+    <section id="top" class="hero card card--hero">
       <div class="hero-copy">
         <span class="eyebrow">A cozy corner for ages 15–24</span>
         <h1>Hey, how are you <span class="wiggle">really</span> doing?</h1>
@@ -53,40 +63,9 @@
       </div>
 
       <!-- Mascot: Milo -->
-      <div class="mascot-stage" aria-hidden="true">
-        <svg class="mascot mascot--float" viewBox="0 0 220 220" width="230" height="230">
-          <defs>
-            <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#d9ccff"/><stop offset="1" stop-color="#b7e3e0"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="110" cy="196" rx="58" ry="12" fill="#8f86c9" opacity="0.18"/>
-          <!-- little leaf antenna -->
-          <path d="M110 44 C110 26 124 18 136 20 C132 34 122 42 110 44 Z" fill="#9fd6b0"/>
-          <path d="M110 44 L118 30" stroke="#7cc298" stroke-width="3" stroke-linecap="round"/>
-          <!-- body -->
-          <path d="M110 46
-                   C158 46 182 82 182 122
-                   C182 168 152 190 110 190
-                   C68 190 38 168 38 122
-                   C38 82 62 46 110 46 Z" fill="url(#body)"/>
-          <!-- belly -->
-          <ellipse cx="110" cy="132" rx="46" ry="42" fill="#ffffff" opacity="0.55"/>
-          <!-- cheeks -->
-          <circle cx="74" cy="130" r="12" fill="#ffc4d6"/>
-          <circle cx="146" cy="130" r="12" fill="#ffc4d6"/>
-          <!-- eyes -->
-          <circle cx="90" cy="112" r="8.5" fill="#4a4569"/>
-          <circle cx="130" cy="112" r="8.5" fill="#4a4569"/>
-          <circle cx="92.5" cy="109" r="2.6" fill="#fff"/>
-          <circle cx="132.5" cy="109" r="2.6" fill="#fff"/>
-          <!-- smile -->
-          <path d="M92 138 q18 16 36 0" stroke="#4a4569" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <!-- waving hand -->
-          <g class="mascot-hand">
-            <circle cx="176" cy="120" r="13" fill="#cbbcff"/>
-          </g>
-        </svg>
+      <div class="mascot-stage">
+        <img class="mascot mascot--float" src="img/milo-logo.png" width="230" height="230"
+             alt="Milo, the MindCheck companion mascot" />
       </div>
     </section>
 
@@ -100,25 +79,59 @@
       </p>
     </div>
 
-    <!-- How it works -->
-    <section class="how" aria-labelledby="how-h">
-      <h2 id="how-h" class="section-title">A soft little journey</h2>
-      <div class="step-cards">
-        <article class="card feature">
-          <div class="feature-icon feature-icon--lav" aria-hidden="true">🔐</div>
-          <h3>Yours &amp; private</h3>
-          <p>No login and no name. What you share stays confidential.</p>
-        </article>
-        <article class="card feature">
-          <div class="feature-icon feature-icon--mint" aria-hidden="true">🌤️</div>
-          <h3>Gentle &amp; quick</h3>
-          <p>A short, kind set of questions — go at your own pace.</p>
-        </article>
-        <article class="card feature">
-          <div class="feature-icon feature-icon--peach" aria-hidden="true">🤝</div>
-          <h3>Always supportive</h3>
-          <p>A friendly buddy that listens and points you to real help.</p>
-        </article>
+    <!-- A little note, just for you (illustrated digital postcard) -->
+    <section id="wall" class="card wall" aria-labelledby="wall-h">
+      <div class="chat-head">
+        <span class="wall-badge" aria-hidden="true">💌</span>
+        <div>
+          <h2 id="wall-h" class="section-title section-title--left">A little note, just for you</h2>
+          <p class="muted muted--tight">An emotion-honest quote for today — curated by AI to sit <em>with</em> how you feel, never to rush it away.</p>
+        </div>
+      </div>
+
+      <!-- Illustrated digital postcard: a flash card you can flip to read -->
+      <button class="postcard" id="postcard" type="button"
+              aria-pressed="false" aria-label="Flip the postcard to read today's note">
+        <span class="postcard-inner">
+          <!-- Front: the illustrated stamp side -->
+          <span class="postcard-face postcard-front">
+            <span class="postcard-scene" aria-hidden="true">
+              <svg viewBox="0 0 120 80" width="150" height="100" role="img" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fbe6ff"/><stop offset="1" stop-color="#e6f6f2"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="120" height="80" rx="10" fill="url(#pc-sky)"/>
+                <circle cx="90" cy="24" r="12" fill="#ffe0a3"/>
+                <path d="M0 62 q22 -18 40 -4 q20 16 40 0 q20 -14 40 2 V80 H0 Z" fill="#cdeede"/>
+                <path d="M0 70 q30 -12 60 0 q30 10 60 -2 V80 H0 Z" fill="#a8dcc8"/>
+                <circle cx="30" cy="20" r="3.4" fill="#ffffff" opacity=".85"/>
+                <circle cx="44" cy="16" r="4.6" fill="#ffffff" opacity=".85"/>
+                <circle cx="58" cy="21" r="3.2" fill="#ffffff" opacity=".85"/>
+              </svg>
+            </span>
+            <span class="postcard-stamp" aria-hidden="true">💌</span>
+            <span class="postcard-kicker">A note for today</span>
+            <span class="postcard-hint">tap to open 💛</span>
+          </span>
+          <!-- Back: the message side, filled in by app.js -->
+          <span class="postcard-face postcard-back">
+            <span class="postcard-postmark" aria-hidden="true">✦ delivered with care ✦</span>
+            <span class="postcard-quote" id="postcardQuote"></span>
+            <span class="postcard-tags" id="postcardTags"></span>
+            <span class="postcard-sign">— chosen for you by MindCheck's AI</span>
+          </span>
+        </span>
+      </button>
+
+      <!-- Countdown to the next auto-drawn note -->
+      <div class="postcard-timer" id="postcardTimerBar" aria-hidden="true" hidden>
+        <span class="postcard-timer-fill" id="postcardTimerFill"></span>
+      </div>
+
+      <div class="postcard-actions">
+        <button class="btn btn--ghost" id="postcardNew" type="button">Draw me another note 🔁</button>
       </div>
     </section>
 
@@ -126,13 +139,15 @@
     <section id="screening" class="card screening" aria-labelledby="screen-h">
       <div class="screening-head">
         <h2 id="screen-h" class="section-title section-title--left">Your check-in</h2>
-        <span class="progress-label" id="progressLabel">A little garden grows as you go 🌱</span>
+        <span class="progress-label" id="progressLabel">A week with Sam 📖</span>
       </div>
 
-      <!-- Garden meadow (fills with a plant per completed step; cosmetic only) -->
-      <div class="garden" id="garden" aria-hidden="true"></div>
+      <!-- Story progress bar (one PHQ-9 scene per day) -->
+      <div class="story-progress" id="storyProgress" hidden>
+        <div class="story-progress-bar"><span id="progressFill"></span></div>
+      </div>
 
-      <!-- Journey view, rendered by app.js -->
+      <!-- Narrative story, rendered by app.js -->
       <div id="journey" class="journey" aria-live="polite"></div>
     </section>
 
@@ -171,12 +186,147 @@
       <p class="hint hint--center">💜 Be as honest as you like — this space is just for you.</p>
     </section>
 
+    <!-- Professional referral (consent-gated, anonymous by default) -->
+    <section id="referral" class="card referral" aria-labelledby="ref-h">
+      <div class="chat-head">
+        <span class="ref-badge" aria-hidden="true">🧑‍⚕️</span>
+        <div>
+          <h2 id="ref-h" class="section-title section-title--left">Talk to a real professional</h2>
+          <p class="muted muted--tight">Milo is a friendly prototype — for real support, connect with a licensed psychologist.</p>
+        </div>
+      </div>
+
+      <div class="ref-privacy" role="note">
+        <p>🔒 <strong>Anonymous first.</strong> Your request starts fully anonymous — a professional
+        sees only a reference code and your check-in band, <strong>never your name or contact</strong>.
+        They can see your personal details <strong>only after you tick the consent box below</strong>.
+        You stay in control.</p>
+      </div>
+
+      <form id="referralForm" class="ref-form">
+        <label class="ref-field ref-profession">
+          <span>Who would you like to talk with?</span>
+          <select id="refProfession">
+            <option value="">No preference — help me find the right fit</option>
+            <option value="psychologist">Psychologist — talking therapy &amp; assessment</option>
+            <option value="psychiatrist">Psychiatrist — medical doctor, can prescribe</option>
+            <option value="counselor">Counselor / Therapist — ongoing talk support</option>
+            <option value="gp">GP / Family doctor — a general first step</option>
+            <option value="campus">School or campus counselor</option>
+          </select>
+        </label>
+
+        <label class="ref-consent">
+          <input type="checkbox" id="refConsent" />
+          <span>I consent to share my personal details so a professional can follow up with me directly.</span>
+        </label>
+
+        <div id="refDetails" class="ref-details" hidden>
+          <label class="ref-field">
+            <span>Preferred name</span>
+            <input type="text" id="refName" autocomplete="off" placeholder="What should they call you?" />
+          </label>
+
+          <!-- Gender + age: two boxes side by side -->
+          <div class="ref-two-box">
+            <label class="ref-field ref-contact-box ref-profession">
+              <span>Gender</span>
+              <select id="refGender">
+                <option value="">Prefer not to say</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label class="ref-field ref-contact-box">
+              <span>Age <span class="muted">(15–24)</span></span>
+              <!-- Number input with a datalist: pick from the 15–24 dropdown OR type -->
+              <input type="number" id="refAge" min="15" max="24" step="1"
+                     inputmode="numeric" autocomplete="off" list="ageOptions"
+                     placeholder="Select or type" />
+              <datalist id="ageOptions">
+                <option value="15"></option>
+                <option value="16"></option>
+                <option value="17"></option>
+                <option value="18"></option>
+                <option value="19"></option>
+                <option value="20"></option>
+                <option value="21"></option>
+                <option value="22"></option>
+                <option value="23"></option>
+                <option value="24"></option>
+              </datalist>
+            </label>
+          </div>
+
+          <p class="ref-contact-hint">How can a professional reach you? Add at least one.</p>
+          <div class="ref-contact-group">
+            <label class="ref-field ref-contact-box">
+              <span>📧 Email</span>
+              <input type="email" id="refEmail" autocomplete="off" inputmode="email"
+                     placeholder="xxx@domain.com" />
+            </label>
+            <div class="ref-field ref-contact-box">
+              <span id="refPhoneLabel">📱 Phone <span class="muted">(country + 9–10 digits)</span></span>
+              <div class="phone-input">
+                <!-- Searchable country calling-code selector -->
+                <div class="cc-combo" id="ccCombo">
+                  <button type="button" class="cc-trigger" id="ccTrigger"
+                          aria-haspopup="listbox" aria-expanded="false"
+                          aria-label="Select country calling code">
+                    <span class="cc-flag" id="ccFlag" aria-hidden="true">🇹🇭</span>
+                    <span class="cc-dial" id="ccDial">+66</span>
+                    <span class="cc-caret" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="cc-panel" id="ccPanel" hidden>
+                    <input type="text" class="cc-search" id="ccSearch"
+                           placeholder="Search country or code…" autocomplete="off"
+                           aria-label="Search for a country" />
+                    <ul class="cc-list" id="ccList" role="listbox" aria-label="Countries"></ul>
+                    <p class="cc-empty" id="ccEmpty" hidden>No matching country</p>
+                  </div>
+                </div>
+                <input type="tel" id="refPhoneNat" class="phone-nat"
+                       inputmode="numeric" autocomplete="off" maxlength="10"
+                       aria-labelledby="refPhoneLabel"
+                       placeholder="812345678" />
+              </div>
+              <!-- Combined country code + national number, kept in sync by app.js -->
+              <input type="hidden" id="refPhone" />
+            </div>
+          </div>
+          <p id="refError" class="ref-error" role="alert" hidden></p>
+          <label class="ref-field">
+            <span>Anything you'd like them to know <span class="muted">(optional)</span></span>
+            <textarea id="refNote" rows="2" placeholder="A sentence about what's going on…"></textarea>
+          </label>
+        </div>
+
+        <button class="btn btn--primary" id="refSubmit" type="submit">Request to talk to a professional</button>
+        <p class="hint">🌱 Prototype: this doesn't connect to a real service yet — it shows how the anonymous-then-consent hand-off would work.</p>
+      </form>
+
+      <div id="refResult" class="ref-result" aria-live="polite" hidden></div>
+    </section>
+
     <footer class="foot">
       <p>🌸 No advertising · We never sell your data · Screening data is limited to verified professionals.</p>
       <p class="foot-small">MindCheck · a caring prototype, not a medical device</p>
     </footer>
   </main>
 
-  <script src="app.js"></script>
+  <!-- Crisis interrupt overlay (shown before continuing past a non-zero item 9) -->
+  <div class="crisis-overlay" id="crisisOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="crisisHeading">
+    <div class="crisis-modal">
+      <div class="crisis-card" role="alert">
+        <p class="crisis-title" id="crisisHeading"></p>
+        <p id="crisisIntro"></p>
+        <ul class="crisis-list" id="crisisLines"></ul>
+      </div>
+      <button class="btn btn--primary" id="crisisContinue">I've read this — continue</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>

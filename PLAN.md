@@ -49,8 +49,11 @@
 
 ## Build Order
 
-1. Static UI skeleton (MindCheck shell, runnable via Express + offline fallback). ← current
-2. PHQ-9 questionnaire form + deterministic scoring endpoint (`/score`).
-3. Band-based guidance + referral, including the self-harm/suicide pathway.
-4. Companion chat via Gemini proxy with safety-constrained system prompt.
-5. Scenario tests (TESTS.md), README limitations, CHANGELOG, demo polish.
+1. Static UI skeleton (MindCheck shell, runnable via Express + offline fallback). ✓ done
+2. PHQ-9 questionnaire form + deterministic scoring endpoint (`/score`), whose
+   score identifies whether the user needs support and routes them to the Safe
+   Space chat. ✓ done
+3. Band-based guidance + referral, including the self-harm/suicide pathway. ✓ done
+4. Companion chat via Gemini proxy with safety-constrained system prompt
+   (Messenger-style "Safe Space", multi-turn, check-in aware). ✓ done
+5. Scenario tests (TESTS.md), README limitations, CHANGELOG, demo polish. ← current

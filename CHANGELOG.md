@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## v0.4-referral (in progress)
+
+- Reworked the screener into a **storytelling check-in**: the 9 PHQ-9 items are
+  presented as "a week in the life" of a character, one scene at a time. Item 9
+  stays **plain** (no narrative wrapper) and any non-zero answer raises the crisis
+  interrupt immediately. Standard item meaning, the 0–3 scale, and the 2-week
+  frame are unchanged — the story is a wrapper, not an edit.
+- Split the screener **content** out into `public/phq9-story.config.js` (scenes,
+  scale, frame, intro, crisis copy) so wording can be edited without touching UI
+  logic. `app.js` is now a native ES module that imports it.
+- Added a **consent-gated professional referral** (`/referral`). Anonymous by
+  default — a professional sees only a reference code, screening band, and the
+  preferred-professional routing hint. Name, contact, age, gender, and note are
+  captured and revealed **only** on explicit consent. The response shows the
+  professional's view so the gate is demonstrable. Contact validation is
+  server-authoritative (email format; phone must be `+` country code then 7–15
+  digits), mirrored in the browser for instant feedback.
+- Added the **wall of kind words** ticker (`/comments`), with MindCheck's own
+  daily-rotating messages always prepended so the wall is never empty. Comments
+  are sanitized, capped at 140 chars, and escaped on the client.
+- Added `needsSupport` to `/score` (`total >= 5 || crisis`) and used it to route
+  users toward the Safe Space chat.
+- Tightened Milo's persona with hard **scope guardrails**: ages 15–24 only; no
+  other psychiatric/neurological conditions; no diagnosis, treatment, or
+  medication advice; not a clinical/legal/safety decision; no real personal data.
+  Out-of-scope requests are redirected to a qualified professional.
+- Added a side-nav, a crisis overlay modal, and the Milo logo art.
+- Added a Slidev deck in `presentation/` (separate npm project) and exported decks
+  in `deck/`. Slidev build output is gitignored.
+- Added `CLAUDE.md`; filled in the manual scenario tests (T01–T12) in `TESTS.md`;
+  marked milestones 1–4 done in `PLAN.md`.
+- Rewrote `README.md` — it still described the retired "garden journey" screener.
+
 ## v0.3-companion (in progress)
 
 - Linked the check-in to the chat: the PHQ-9 band + score are passed into `/chat`
