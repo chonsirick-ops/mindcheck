@@ -8,3 +8,7 @@ npm-debug.log*
 # Slidev build output — regenerate with `npm run build` / `slidev export`
 presentation/dist/
 presentation/slides-export/
+
+# Google Drive download archives
+presentation/drive-download-*/
+presentation/drive-download-*.zip
