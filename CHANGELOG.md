@@ -1,6 +1,11 @@
 # CHANGELOG
 
-## v0.5.1-referral-fixes (in progress)
+## v0.5.1 — demo freeze (2026-07-17)
+
+Tagged `v0.5.1`. A known-good snapshot for the workshop demo: check-in → result →
+Safe Space chat → referral → professional portal all verified end to end at this
+commit. Still a prototype, not a medical device, and the portal is not a secure
+clinical system.
 
 - **Fixed: an empty referral could be submitted.** With nothing filled in and no
   check-in done, `/referral` still minted a reference code and created a case —
