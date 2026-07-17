@@ -310,7 +310,14 @@
           </label>
         </div>
 
-        <button class="btn btn--primary" id="refSubmit" type="submit">Request to talk to a professional</button>
+        <!-- Shown until a check-in exists: a referral without one is an empty case. -->
+        <div class="ref-gate" id="refGate">
+          <p>📋 <strong>Finish your check-in first.</strong> A professional needs to see how
+          you've been doing before they can help — it's 9 quick questions.</p>
+          <a class="btn btn--soft btn--sm" href="#screening">Go to my check-in</a>
+        </div>
+
+        <button class="btn btn--primary" id="refSubmit" type="submit" disabled>Request to talk to a professional</button>
         <p class="hint">🌱 Prototype: this doesn't connect to a real service yet — it shows how the anonymous-then-consent hand-off would work.</p>
       </form>
 

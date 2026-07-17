@@ -355,6 +355,7 @@ function renderResult(data) {
     // up and discards — answers are only ever stored if you ask for a referral.
     answers: answers.slice()
   };
+  setReferralGate(true);
   showCheckinBadge(data);
 
   const crisis = data.crisis ? `
@@ -438,6 +439,16 @@ startBtn?.addEventListener("click", startJourney);
 
 /* ---------- Professional referral (anonymous → consent) ---------- */
 const referralForm = document.getElementById("referralForm");
+const refGate = document.getElementById("refGate");
+
+// The referral stays locked until there's a check-in to attach. The server
+// enforces this too — this just means you find out before you fill the form in,
+// not after.
+function setReferralGate(unlocked) {
+  const submit = document.getElementById("refSubmit");
+  if (submit) submit.disabled = !unlocked;
+  if (refGate) refGate.hidden = unlocked;
+}
 const refConsent = document.getElementById("refConsent");
 const refDetails = document.getElementById("refDetails");
 const refResult = document.getElementById("refResult");
@@ -579,6 +590,12 @@ referralForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const consent = !!refConsent?.checked;
   const submitBtn = document.getElementById("refSubmit");
+
+  if (!lastCheckin) {
+    showRefError("Please finish your check-in first — a professional needs to see how you've been doing.");
+    document.getElementById("screening")?.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   const email = (document.getElementById("refEmail")?.value || "").trim();
   const natDigits = (refPhoneNat?.value || "").replace(/\D/g, "");
   syncPhone();

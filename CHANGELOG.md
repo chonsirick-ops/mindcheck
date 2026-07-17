@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## v0.5.1-referral-fixes (in progress)
+
+- **Fixed: an empty referral could be submitted.** With nothing filled in and no
+  check-in done, `/referral` still minted a reference code and created a case —
+  a professional received a code with no band, no answers, no note and no
+  contact, i.e. nothing to act on. A referral now requires a completed check-in.
+  Enforced server-side (`400 needsCheckin`); the form disables the submit button
+  and shows a "finish your check-in first" gate with a link to the check-in, so
+  it's clear before filling the form in rather than after.
+- **Fixed: the consent gate never visually gated anything.** `.ref-details`
+  carried `display: flex`, which beats the `hidden` attribute, so
+  `refDetails.hidden = !refConsent.checked` in `app.js` had no effect and the
+  name/email/phone fields showed even with consent unticked. Non-consented data
+  was always discarded server-side, so this was a UI bug rather than a leak — but
+  it made the "anonymous first" promise look broken. Added the missing
+  `.ref-details[hidden]` rule (same trap as `.crisis-overlay`).
+- Added portal/referral scenario tests P15–P18 to `TESTS.md`.
+
 ## v0.5-portal (in progress)
 
 - Added the **professional portal** at `/pro/`, reachable only from a quiet

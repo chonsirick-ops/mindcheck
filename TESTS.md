@@ -194,6 +194,10 @@ any change to `server.js`.
 | P12 | Submit a referral with a nickname + answers; open it as the routed professional. | Nickname + 9 PHQ-9 items visible; `consent: false` | ✅ Round trip works |
 | P13 | Sign out, then request cases with the stale cookie. | `401` | ✅ Session destroyed |
 | P14 | Audit trail after a view + reveal + note + escalation. | Each action logged against the acting account | ✅ All 4 logged |
+| P15 | `POST /referral` with an empty body `{}`. | `400 needsCheckin` — no code minted | ✅ Rejected |
+| P16 | `POST /referral` with a profession/nickname but **no check-in**. | `400 needsCheckin` | ✅ Rejected |
+| P17 | `POST /referral` with a band/total but **no answers** (forged partial check-in). | `400 needsCheckin` — the answers are what a professional acts on | ✅ Rejected |
+| P18 | In the browser: load the page, don't do the check-in, try to submit a referral. | Submit disabled, gate banner shown, forced click creates nothing; both clear after the check-in | ✅ Locked → unlocked |
 
 ### Notes
 - Companion (LLM) guardrails are **prompt-level** — strong but probabilistic. The

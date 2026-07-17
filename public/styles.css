@@ -313,6 +313,25 @@ h1 { font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; margin: 0 0 14px; l
   padding: 14px 18px; margin-bottom: 18px; font-size: 15px; line-height: 1.55;
 }
 .ref-privacy p { margin: 0; }
+
+/* Shown while the referral is blocked on a missing check-in. Explains the block
+   and offers the way out, rather than leaving a dead button. */
+.ref-gate {
+  background: #fff8ee; border: 1px solid var(--peach); border-radius: var(--radius-sm);
+  padding: 14px 18px; font-size: 14.5px; line-height: 1.55;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+/* Load-bearing, same trap as .crisis-overlay: the `display: flex` above beats the
+   `hidden` attribute, so the gate needs an explicit rule to actually hide. */
+.ref-gate[hidden] { display: none; }
+.ref-gate p { margin: 0; flex: 1; min-width: 240px; }
+.btn--soft {
+  background: #fff; border: 1.5px solid var(--lav); color: var(--lav-deep);
+  text-decoration: none; white-space: nowrap;
+}
+.btn--soft:hover { background: #faf7ff; }
+.btn--sm { padding: 8px 15px; font-size: 14px; }
+
 .ref-form { display: flex; flex-direction: column; gap: 14px; }
 .ref-consent {
   display: flex; gap: 11px; align-items: flex-start; cursor: pointer;
@@ -321,6 +340,10 @@ h1 { font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; margin: 0 0 14px; l
 }
 .ref-consent input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #a58cff; }
 .ref-details { display: flex; flex-direction: column; gap: 12px; }
+/* Load-bearing: without this the `display: flex` above beats the `hidden`
+   attribute and the consent-only fields show while consent is unticked, which
+   makes the "anonymous first" promise look broken. */
+.ref-details[hidden] { display: none; }
 .ref-field { display: flex; flex-direction: column; gap: 5px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .ref-field input, .ref-field textarea {
   border: 1px solid var(--border); border-radius: var(--radius-sm);

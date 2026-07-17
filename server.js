@@ -205,6 +205,17 @@ app.post("/referral", (req, res) => {
   const phone = consent ? String(req.body?.phone || "").trim().slice(0, 20) : "";
   const note = consent ? String(req.body?.note || "").trim().slice(0, 500) : "";
 
+  // A referral has to carry something a professional can act on. Without a
+  // check-in there is no band, no answers and no urgency — just an empty code,
+  // which wastes the person's time and the professional's. The check-in is the
+  // one thing every referral needs; everything else is genuinely optional.
+  if (!answers || screeningTotal === null) {
+    return res.status(400).json({
+      error: "Please finish your check-in first — a professional needs to see how you've been doing before they can help.",
+      needsCheckin: true
+    });
+  }
+
   // Validate the contact templates when consenting.
   if (consent) {
     if (!email && !phone) {
