@@ -350,7 +350,10 @@ function renderResult(data) {
     band: data.band,
     label: data.label,
     item9Endorsed: data.item9Endorsed,
-    crisis: data.crisis
+    crisis: data.crisis,
+    // Kept client-side so a referral can attach them. /score itself still adds
+    // up and discards — answers are only ever stored if you ask for a referral.
+    answers: answers.slice()
   };
   showCheckinBadge(data);
 
@@ -603,13 +606,16 @@ referralForm?.addEventListener("submit", async (e) => {
       body: JSON.stringify({
         consent,
         profession: document.getElementById("refProfession")?.value || "",
+        nickname: document.getElementById("refNickname")?.value || "",
         name: document.getElementById("refName")?.value || "",
         gender,
         age,
         email,
         phone,
         note: document.getElementById("refNote")?.value || "",
-        checkin: lastCheckin // shares only the band; never identifying data
+        // Carries the check-in answers so the professional can see what was
+        // reported. Identifying details still travel only under `consent`.
+        checkin: lastCheckin
       })
     });
     const data = await res.json();
@@ -618,7 +624,7 @@ referralForm?.addEventListener("submit", async (e) => {
     const pv = data.professionalView;
     const headline = data.consent
       ? `✅ Thanks — you're all set. A professional can now see your details and will reach out to you.`
-      : `✅ You're referred <strong>anonymously</strong>. A professional will see only your reference code and check-in band — no name or contact. Tick consent above and resubmit whenever you're ready to talk directly.`;
+      : `✅ You're referred <strong>anonymously</strong>. A professional will see your reference code and check-in answers — no real name or contact. They can message you back against your code. Tick consent above and resubmit whenever you're ready to talk directly.`;
 
     refResult.innerHTML = `
       <p class="ref-headline">${headline}</p>

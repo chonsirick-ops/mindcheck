@@ -198,9 +198,9 @@
 
       <div class="ref-privacy" role="note">
         <p>🔒 <strong>Anonymous first.</strong> Your request starts fully anonymous — a professional
-        sees only a reference code and your check-in band, <strong>never your name or contact</strong>.
-        They can see your personal details <strong>only after you tick the consent box below</strong>.
-        You stay in control.</p>
+        sees a reference code, your check-in answers, and a nickname if you give one,
+        <strong>never your real name or contact</strong>. They can see your personal details
+        <strong>only after you tick the consent box below</strong>. You stay in control.</p>
       </div>
 
       <form id="referralForm" class="ref-form">
@@ -216,6 +216,14 @@
           </select>
         </label>
 
+        <label class="ref-field">
+          <span>What should we call you? <span class="muted">(optional)</span></span>
+          <input type="text" id="refNickname" autocomplete="off" maxlength="40"
+                 placeholder="A nickname — please don't use your real name" />
+          <span class="hint">Just so a professional has something friendlier than a code to greet you by.
+          A nickname is safest — this is shared even while you stay anonymous.</span>
+        </label>
+
         <label class="ref-consent">
           <input type="checkbox" id="refConsent" />
           <span>I consent to share my personal details so a professional can follow up with me directly.</span>
@@ -223,8 +231,8 @@
 
         <div id="refDetails" class="ref-details" hidden>
           <label class="ref-field">
-            <span>Preferred name</span>
-            <input type="text" id="refName" autocomplete="off" placeholder="What should they call you?" />
+            <span>Your full name</span>
+            <input type="text" id="refName" autocomplete="off" placeholder="So they know who they're contacting" />
           </label>
 
           <!-- Gender + age: two boxes side by side -->
@@ -312,6 +320,9 @@
     <footer class="foot">
       <p>🌸 No advertising · We never sell your data · Screening data is limited to verified professionals.</p>
       <p class="foot-small">MindCheck · a caring prototype, not a medical device</p>
+      <!-- Deliberately understated and last: this is a staff door, not something
+           a young person visiting the site should ever feel invited to open. -->
+      <p class="foot-small"><a class="foot-pro" href="/pro/">🩺 Professional login</a> <span class="muted">— for verified professionals</span></p>
     </footer>
   </main>
 

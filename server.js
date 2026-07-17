@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "node:crypto";
 import express from "express";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
@@ -154,11 +155,40 @@ const PROFESSIONS = {
   campus: "School or campus counselor"
 };
 
+// Age is captured exactly (15–24) but professionals only ever see a coarse band —
+// a range is enough to route a case, and leaks less than a birth year.
+function ageRange(age) {
+  const n = Number(age);
+  if (!Number.isInteger(n)) return "";
+  if (n <= 17) return "15–17";
+  if (n <= 20) return "18–20";
+  return "21–24";
+}
+
 app.post("/referral", (req, res) => {
   const consent = req.body?.consent === true;
   const rawBand = String(req.body?.checkin?.band || "").toLowerCase();
   const screeningBand = VALID_BANDS.has(rawBand) ? rawBand : "not shared";
+  const professionKey = PROFESSIONS[req.body?.profession] ? req.body.profession : "";
   const preferredProfessional = PROFESSIONS[req.body?.profession] || "No preference";
+
+  // A nickname is NOT consent-gated: it's how a professional addresses someone who
+  // is still anonymous. The intake form asks for a nickname only, never a real name.
+  const nickname = String(req.body?.nickname || "")
+    .replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+
+  // The check-in answers travel with a referral ONLY because the person chose to be
+  // referred — /score itself still scores and discards. Item 9 is included, so the
+  // intake copy tells the person their answers are shared with the professional.
+  const rawAnswers = req.body?.checkin?.answers;
+  const answers = Array.isArray(rawAnswers) && rawAnswers.length === 9 &&
+    rawAnswers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3)
+    ? rawAnswers.slice() : null;
+
+  const rawTotal = Number(req.body?.checkin?.total);
+  const screeningTotal = Number.isInteger(rawTotal) && rawTotal >= 0 && rawTotal <= 27 ? rawTotal : null;
+  const crisis = req.body?.checkin?.crisis === true;
+  const item9Endorsed = req.body?.checkin?.item9Endorsed === true;
 
   // Gender is limited to a known set; age must be a whole number 15–24 (the
   // app's scope). Both are personal details, so only kept when consenting.
@@ -198,14 +228,28 @@ app.post("/referral", (req, res) => {
     code,
     createdAt: new Date().toISOString(),
     screeningBand,
+    screeningTotal,
+    crisis,
+    item9Endorsed,
+    answers,
+    professionKey,
     preferredProfessional,
+    nickname: nickname || null,
     consent,
     name: consent ? name : null,
     gender: consent ? gender : null,
     age: consent ? age : null,
     email: consent ? email : null,
     phone: consent ? phone : null,
-    note: consent ? note : null
+    note: consent ? note : null,
+    // Case-management state used by the professional portal.
+    status: "new",
+    assignedTo: null,
+    shared: false,
+    escalated: false,
+    notes: [],
+    messages: [],
+    audit: [{ at: Date.now(), who: "intake", action: "submitted", detail: consent ? "with consent" : "anonymous" }]
   });
 
   // Exactly what a professional would see — the consent gate in action.
@@ -216,6 +260,405 @@ app.post("/referral", (req, res) => {
 
   res.json({ code, consent, screeningBand, preferredProfessional, professionalView });
 });
+
+// ============================================================================
+// Professional portal — /pro (static) + /api/pro/* (this section)
+// ============================================================================
+// PROTOTYPE AUTH. This demonstrates the *shape* of a consent-gated clinical
+// portal: password hashing, sessions, idle timeout, row-level access, re-auth
+// for contact reveal, and an audit trail. It is NOT production security and is
+// NOT HIPAA/PDPA-compliant — accounts are hardcoded demo logins, every store is
+// in-memory and wiped on restart, the audit log is not tamper-evident, there is
+// no license verification, no TLS, and no real SSO. Do not put real patient data
+// anywhere near it.
+
+const SESSION_IDLE_MS = 20 * 60 * 1000;  // idle timeout for a portal session
+const REAUTH_WINDOW_MS = 5 * 60 * 1000;  // how long a re-auth unlocks contact reveal
+
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString("hex");
+}
+
+function makeAccount({ email, name, role, institution, license, sso = false }) {
+  // Demo password — override with PRO_DEMO_PASSWORD. Documented in the README;
+  // there are no real credentials in this repo.
+  const password = process.env.PRO_DEMO_PASSWORD || "demo1234";
+  const salt = crypto.randomBytes(16).toString("hex");
+  return { email, name, role, institution, license, sso, salt, hash: hashPassword(password, salt), acceptedTermsAt: null };
+}
+
+const PRO_ACCOUNTS = new Map(
+  [
+    { email: "dr.chen@example.org",    name: "Dr. Mei Chen",    role: "psychologist", institution: "Riverside Psychology", license: "PSY-33481" },
+    { email: "dr.rivera@example.org",  name: "Dr. Ana Rivera",  role: "psychiatrist", institution: "Northside Clinic",     license: "MD-90217" },
+    { email: "s.okafor@example.org",   name: "Sam Okafor",      role: "counselor",    institution: "Open Door Counseling", license: "LPC-11902" },
+    { email: "dr.patel@example.org",   name: "Dr. Ravi Patel",  role: "gp",           institution: "Elm Street Practice",  license: "MD-45120" },
+    { email: "counseling@campus.example.edu", name: "Campus Counseling", role: "campus", institution: "NCKU Student Wellbeing", license: "INST-0041", sso: true }
+  ].map((a) => [a.email, makeAccount(a)])
+);
+
+const sessions = new Map();       // token → { email, createdAt, lastSeen, reauthAt }
+const loginAttempts = new Map();  // email → { count, first }
+
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+function verifyPassword(account, password) {
+  const candidate = Buffer.from(hashPassword(String(password || ""), account.salt), "hex");
+  const known = Buffer.from(account.hash, "hex");
+  return candidate.length === known.length && crypto.timingSafeEqual(candidate, known);
+}
+
+// Idle-timeout check. Any authenticated request refreshes lastSeen.
+function currentSession(req) {
+  const token = parseCookies(req).pro_session;
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session) return null;
+  if (Date.now() - session.lastSeen > SESSION_IDLE_MS) {
+    sessions.delete(token);
+    return null;
+  }
+  session.lastSeen = Date.now();
+  return { token, session, account: PRO_ACCOUNTS.get(session.email) };
+}
+
+function requirePro(req, res, next) {
+  const ctx = currentSession(req);
+  if (!ctx?.account) {
+    return res.status(401).json({ error: "Your session has expired. Please sign in again.", expired: true });
+  }
+  req.pro = ctx;
+  next();
+}
+
+function sessionCookie(token) {
+  // `secure` is intentionally omitted: the prototype runs on http://localhost.
+  // A real deployment must set Secure and serve over TLS only.
+  return `pro_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_IDLE_MS / 1000}`;
+}
+
+function startSession(res, email) {
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, { email, createdAt: Date.now(), lastSeen: Date.now(), reauthAt: 0 });
+  res.setHeader("Set-Cookie", sessionCookie(token));
+  return token;
+}
+
+function publicAccount(account) {
+  return {
+    email: account.email, name: account.name, role: account.role,
+    roleLabel: PROFESSIONS[account.role] || account.role,
+    institution: account.institution, license: account.license,
+    needsTerms: !account.acceptedTermsAt
+  };
+}
+
+app.post("/api/pro/login", (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase().slice(0, 120);
+  const password = String(req.body?.password || "");
+
+  // Crude per-account throttle. A real portal would also throttle per IP and
+  // add exponential backoff — this only blunts trivial guessing in the demo.
+  const now = Date.now();
+  const attempt = loginAttempts.get(email);
+  if (attempt && now - attempt.first < 10 * 60 * 1000 && attempt.count >= 5) {
+    return res.status(429).json({ error: "Too many attempts. Please wait a few minutes and try again." });
+  }
+
+  const account = PRO_ACCOUNTS.get(email);
+  // Same message whether the address is unknown or the password is wrong, so the
+  // form can't be used to discover which professionals have accounts.
+  if (!account || !verifyPassword(account, password)) {
+    const next = attempt && now - attempt.first < 10 * 60 * 1000
+      ? { count: attempt.count + 1, first: attempt.first } : { count: 1, first: now };
+    loginAttempts.set(email, next);
+    return res.status(401).json({ error: "Email or password is incorrect." });
+  }
+
+  loginAttempts.delete(email);
+  startSession(res, email);
+  res.json({ account: publicAccount(account) });
+});
+
+// Mock institutional SSO. A real integration would be SAML/OIDC against the
+// institution's IdP; this just signs in the demo campus account.
+app.post("/api/pro/sso", (req, res) => {
+  const account = PRO_ACCOUNTS.get("counseling@campus.example.edu");
+  if (!account) return res.status(500).json({ error: "SSO demo account missing." });
+  startSession(res, account.email);
+  res.json({ account: publicAccount(account), demo: true });
+});
+
+app.post("/api/pro/logout", (req, res) => {
+  const token = parseCookies(req).pro_session;
+  if (token) sessions.delete(token);
+  res.setHeader("Set-Cookie", "pro_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+  res.json({ ok: true });
+});
+
+app.get("/api/pro/me", requirePro, (req, res) => {
+  res.json({ account: publicAccount(req.pro.account) });
+});
+
+app.post("/api/pro/accept-terms", requirePro, (req, res) => {
+  req.pro.account.acceptedTermsAt = new Date().toISOString();
+  res.json({ account: publicAccount(req.pro.account) });
+});
+
+// Re-authentication. Required before contact details are revealed, and only
+// valid for REAUTH_WINDOW_MS afterwards.
+app.post("/api/pro/reauth", requirePro, (req, res) => {
+  if (!verifyPassword(req.pro.account, req.body?.password)) {
+    return res.status(401).json({ error: "Password is incorrect." });
+  }
+  req.pro.session.reauthAt = Date.now();
+  res.json({ ok: true, until: Date.now() + REAUTH_WINDOW_MS });
+});
+
+// ---- Row-level access ----
+// A professional may see a case only when it was routed to their specialty, or
+// left open to any specialty, or explicitly assigned/escalated to them.
+function canAccess(referral, account) {
+  if (referral.assignedTo === account.email) return true;
+  if (referral.escalated && account.role === "psychiatrist") return true;
+  if (!referral.professionKey) return true;            // "No preference" → open pool
+  return referral.professionKey === account.role;
+}
+
+const URGENCY = {
+  "severe": { level: 4, label: "High" },
+  "moderately severe": { level: 3, label: "Elevated" },
+  "moderate": { level: 2, label: "Moderate" },
+  "mild": { level: 1, label: "Low" },
+  "minimal": { level: 0, label: "Minimal" },
+  "not shared": { level: 0, label: "Unknown" }
+};
+
+function urgencyOf(referral) {
+  // A crisis flag outranks the band it came from — item 9 is never "just moderate".
+  if (referral.crisis) return { level: 5, label: "Crisis" };
+  return URGENCY[referral.screeningBand] || URGENCY["not shared"];
+}
+
+// The list row. Deliberately narrow: no name, no contact, no answers — those
+// live behind the case detail and (for contact) behind consent + re-auth.
+function caseRow(referral) {
+  const urgency = urgencyOf(referral);
+  return {
+    code: referral.code,
+    band: referral.screeningBand,
+    urgency: urgency.label,
+    urgencyLevel: urgency.level,
+    crisis: referral.crisis,
+    preferredProfessional: referral.preferredProfessional,
+    nickname: referral.nickname,           // a nickname, never a legal name
+    ageRange: referral.consent ? ageRange(referral.age) : "",
+    gender: referral.consent ? referral.gender || "" : "",
+    submittedAt: referral.createdAt,
+    status: referral.status,
+    consent: referral.consent,
+    assignedToMe: false,                   // filled per-request below
+    escalated: referral.escalated
+  };
+}
+
+app.get("/api/pro/cases", requirePro, (req, res) => {
+  const account = req.pro.account;
+  const { urgency, status, consent } = req.query;
+  const sort = req.query.sort === "recent" ? "recent" : "urgent";
+
+  let rows = [...referrals.values()]
+    .filter((r) => canAccess(r, account))
+    .map((r) => ({ ...caseRow(r), assignedToMe: r.assignedTo === account.email }));
+
+  if (status && status !== "all") rows = rows.filter((r) => r.status === status);
+  if (urgency && urgency !== "all") rows = rows.filter((r) => r.urgency.toLowerCase() === String(urgency).toLowerCase());
+  if (consent === "anonymous") rows = rows.filter((r) => !r.consent);
+  if (consent === "consented") rows = rows.filter((r) => r.consent);
+
+  rows.sort((a, b) => sort === "recent"
+    ? new Date(b.submittedAt) - new Date(a.submittedAt)
+    : b.urgencyLevel - a.urgencyLevel || new Date(b.submittedAt) - new Date(a.submittedAt));
+
+  res.json({ cases: rows, role: account.role, roleLabel: PROFESSIONS[account.role] || account.role });
+});
+
+const PHQ9_ITEMS = [
+  "Little interest or pleasure in doing things",
+  "Feeling down, depressed, or hopeless",
+  "Trouble falling/staying asleep, or sleeping too much",
+  "Feeling tired or having little energy",
+  "Poor appetite or overeating",
+  "Feeling bad about yourself, or that you're a failure",
+  "Trouble concentrating on things",
+  "Moving/speaking slowly, or being restless or fidgety",
+  "Thoughts that you'd be better off dead, or of hurting yourself"
+];
+const FREQ_LABELS = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
+
+function auditLog(referral, who, action, detail = "") {
+  referral.audit.push({ at: Date.now(), who, action, detail });
+  if (referral.audit.length > 200) referral.audit.shift();
+}
+
+app.get("/api/pro/cases/:code", requirePro, (req, res) => {
+  const account = req.pro.account;
+  const referral = referrals.get(String(req.params.code).toUpperCase());
+  if (!referral || !canAccess(referral, account)) {
+    // Same 404 for "missing" and "not yours" — an existing-but-inaccessible case
+    // shouldn't be discoverable by probing reference codes.
+    return res.status(404).json({ error: "Case not found, or not available to your specialty." });
+  }
+
+  auditLog(referral, account.email, "viewed");
+
+  // Notes are private to their author unless the case has been shared/escalated.
+  const notes = referral.notes
+    .filter((n) => n.author === account.email || referral.shared)
+    .map((n) => ({ ...n, mine: n.author === account.email }));
+
+  const intake = referral.answers
+    ? referral.answers.map((score, i) => ({ item: PHQ9_ITEMS[i], score, label: FREQ_LABELS[score] }))
+    : null;
+
+  res.json({
+    ...caseRow(referral),
+    assignedToMe: referral.assignedTo === account.email,
+    shared: referral.shared,
+    item9Endorsed: referral.item9Endorsed,
+    screeningTotal: referral.screeningTotal,
+    intake,
+    note: referral.consent ? referral.note : null,
+    // Contact is never included here — it requires an explicit reveal + re-auth.
+    contactAvailable: referral.consent,
+    messages: referral.messages,
+    notes,
+    audit: referral.audit.slice(-40)
+  });
+});
+
+// The consent gate + re-auth gate, in one place. Contact details leave the
+// server only through this route, and only for a consented case.
+app.post("/api/pro/cases/:code/reveal", requirePro, (req, res) => {
+  const account = req.pro.account;
+  const referral = referrals.get(String(req.params.code).toUpperCase());
+  if (!referral || !canAccess(referral, account)) {
+    return res.status(404).json({ error: "Case not found, or not available to your specialty." });
+  }
+  if (!referral.consent) {
+    auditLog(referral, account.email, "reveal-denied", "no consent on file");
+    return res.status(403).json({ error: "This person has not consented to share contact details. Use the anonymous channel instead." });
+  }
+  if (Date.now() - req.pro.session.reauthAt > REAUTH_WINDOW_MS) {
+    return res.status(403).json({ error: "Please confirm your password to view contact details.", needsReauth: true });
+  }
+
+  auditLog(referral, account.email, "revealed-contact", "consent on file");
+  res.json({
+    name: referral.name || "(not given)",
+    email: referral.email || "(not given)",
+    phone: referral.phone || "(not given)",
+    age: referral.age || "(not given)",
+    gender: referral.gender || "(not given)"
+  });
+});
+
+const ACTIONS = new Set(["respond", "escalate", "resolve", "request-info", "assign", "note"]);
+
+app.post("/api/pro/cases/:code/action", requirePro, (req, res) => {
+  const account = req.pro.account;
+  const referral = referrals.get(String(req.params.code).toUpperCase());
+  if (!referral || !canAccess(referral, account)) {
+    return res.status(404).json({ error: "Case not found, or not available to your specialty." });
+  }
+
+  const action = String(req.body?.action || "");
+  if (!ACTIONS.has(action)) return res.status(400).json({ error: "Unknown action." });
+
+  const text = String(req.body?.text || "")
+    .replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim().slice(0, 800);
+
+  switch (action) {
+    case "respond":
+    case "request-info": {
+      if (!text) return res.status(400).json({ error: "Please write a message first." });
+      // Messages go to the anonymous channel, keyed only by reference code — a
+      // professional can reach the person without ever learning who they are.
+      referral.messages.push({ from: "pro", author: account.name, role: account.role, text, at: Date.now() });
+      if (referral.status === "new") referral.status = "in_progress";
+      if (!referral.assignedTo) referral.assignedTo = account.email;
+      auditLog(referral, account.email, action === "respond" ? "responded" : "requested-more-info");
+      break;
+    }
+    case "escalate": {
+      referral.escalated = true;
+      referral.shared = true;   // escalation is what makes notes visible to others
+      referral.status = "in_progress";
+      auditLog(referral, account.email, "escalated", text || "no reason given");
+      break;
+    }
+    case "resolve": {
+      referral.status = "closed";
+      auditLog(referral, account.email, "marked-resolved", text || "");
+      break;
+    }
+    case "assign": {
+      referral.assignedTo = account.email;
+      if (referral.status === "new") referral.status = "in_progress";
+      auditLog(referral, account.email, "assigned-to-self");
+      break;
+    }
+    case "note": {
+      if (!text) return res.status(400).json({ error: "Please write a note first." });
+      referral.notes.push({ author: account.email, authorName: account.name, text, at: Date.now() });
+      auditLog(referral, account.email, "added-note");
+      break;
+    }
+  }
+
+  res.json({ ok: true, status: referral.status, escalated: referral.escalated });
+});
+
+// ---- Demo cases ----
+// Seeds the dashboard so the portal isn't empty on a fresh start. Entirely
+// synthetic — no real people, no real contact details.
+function seedDemoCases() {
+  const mins = (n) => new Date(Date.now() - n * 60000).toISOString();
+  const demo = [
+    { code: "MC-7QK2A", createdAt: mins(12), screeningBand: "severe", screeningTotal: 21, crisis: true, item9Endorsed: true,
+      answers: [3, 3, 2, 3, 1, 3, 2, 2, 2], professionKey: "psychiatrist", preferredProfessional: PROFESSIONS.psychiatrist,
+      nickname: "Row", consent: true, name: "Rowan Adeyemi", gender: "Other", age: "19",
+      email: "rowan.demo@example.com", phone: "+66812345678", note: "Been struggling since exams. Would rather talk in the evening." },
+    { code: "MC-4XB9M", createdAt: mins(48), screeningBand: "moderate", screeningTotal: 12, crisis: false, item9Endorsed: false,
+      answers: [2, 2, 1, 2, 1, 2, 1, 1, 0], professionKey: "psychologist", preferredProfessional: PROFESSIONS.psychologist,
+      nickname: "quietfox", consent: false, name: null, gender: null, age: null, email: null, phone: null, note: null },
+    { code: "MC-1TZ8C", createdAt: mins(190), screeningBand: "mild", screeningTotal: 7, crisis: false, item9Endorsed: false,
+      answers: [1, 1, 1, 1, 0, 1, 1, 1, 0], professionKey: "campus", preferredProfessional: PROFESSIONS.campus,
+      nickname: null, consent: false, name: null, gender: null, age: null, email: null, phone: null, note: null },
+    { code: "MC-9PL3D", createdAt: mins(320), screeningBand: "moderately severe", screeningTotal: 17, crisis: true, item9Endorsed: false,
+      answers: [3, 3, 2, 2, 2, 2, 2, 1, 0], professionKey: "", preferredProfessional: "No preference",
+      nickname: "M", consent: true, name: "Mira Sandoval", gender: "Female", age: "22",
+      email: "mira.demo@example.com", phone: "+66823456789", note: "Not sleeping much. Open to a phone call." },
+    { code: "MC-6HN5R", createdAt: mins(1450), screeningBand: "minimal", screeningTotal: 3, crisis: false, item9Endorsed: false,
+      answers: [1, 0, 1, 1, 0, 0, 0, 0, 0], professionKey: "counselor", preferredProfessional: PROFESSIONS.counselor,
+      nickname: "sam", consent: false, name: null, gender: null, age: null, email: null, phone: null, note: null }
+  ];
+  for (const d of demo) {
+    referrals.set(d.code, {
+      ...d, status: "new", assignedTo: null, shared: false, escalated: false,
+      notes: [], messages: [],
+      audit: [{ at: new Date(d.createdAt).getTime(), who: "intake", action: "submitted", detail: d.consent ? "with consent" : "anonymous" }]
+    });
+  }
+}
+seedDemoCases();
 
 // ---- Wall of kind words ----
 // A shared, low-stakes place for supportive one-liners shown as a running ticker.
@@ -269,6 +712,8 @@ app.post("/comments", (req, res) => {
   res.json({ ok: true, comments: supportComments.slice(-30), seeded: false });
 });
 
-app.listen(3000, () => {
-  console.log("Sample app running at http://localhost:3000");
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => {
+  console.log(`MindCheck running at http://localhost:${PORT}`);
+  console.log(`Professional portal at http://localhost:${PORT}/pro/`);
 });

@@ -563,6 +563,9 @@ section[id] { scroll-margin-top: 18px; }
 .foot { text-align: center; margin-top: 34px; color: var(--ink-soft); }
 .foot p { margin: 6px 0; font-size: 14px; }
 .foot-small { font-size: 12.5px; opacity: 0.8; }
+/* Staff door — findable, never inviting. Stays quiet until hovered. */
+.foot-pro { color: var(--ink-soft); text-decoration: none; border-bottom: 1px dotted var(--ink-soft); }
+.foot-pro:hover { color: var(--lav-deep); border-bottom-color: var(--lav-deep); }
 
 /* a11y helper */
 .sr-only {

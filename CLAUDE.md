@@ -45,7 +45,7 @@ npx slidev export slides.md --format pptx            # then rename slides-export
 ## Architecture
 
 ### Backend — `server.js` (single file, ES modules)
-Express serves `public/` statically and exposes four JSON routes. Two design rules run
+Express serves `public/` statically and exposes the JSON routes below. Two design rules run
 through all of them:
 
 1. **Scoring is deterministic and server-side.** The PHQ-9 total, severity band, crisis
@@ -74,8 +74,23 @@ Other routes:
 - `/comments` — the "wall of kind words" ticker. `DAILY_SEEDS` (rotated by day) are always
   prepended so the wall is never empty; user comments are stored in memory.
 
-**All server state is in-memory** (`referrals` Map, `supportComments` array) and is wiped on
-restart. Nothing is persisted to disk — intentional for the prototype.
+**Professional portal** — `/api/pro/*`, served to `public/pro/`. Prototype auth (scrypt +
+in-memory sessions, HttpOnly cookie, 20-min idle timeout). Three invariants worth keeping:
+1. **The server decides access, never the client.** `canAccess()` gates every case route by
+   specialty / open pool / assignment. An inaccessible case returns the *same 404* as a
+   missing one, so reference codes can't be probed.
+2. **Contact details are never in the case payload.** They exist only in the `/reveal`
+   response, which requires `consent === true` **and** a re-auth within `REAUTH_WINDOW_MS`.
+   Don't "helpfully" add them to `caseRow()` or the detail route.
+3. **Every view and reveal is audited** via `auditLog()`.
+
+Notes are private to their author until `shared` (set by escalation). Demo accounts live in
+`PRO_ACCOUNTS` with the password from `PRO_DEMO_PASSWORD` (default `demo1234`); `seedDemoCases()`
+fills the dashboard with synthetic cases on boot.
+
+**All server state is in-memory** (`referrals` Map, `supportComments` array, `sessions`,
+`PRO_ACCOUNTS`) and is wiped on restart. Nothing is persisted to disk — intentional for the
+prototype, and the reason the portal must never be described as a real clinical system.
 
 ### Frontend — `public/` (vanilla, no framework, no bundler)
 - `index.html` — sections: hero → wall of kind words → how it works → **story check-in** →
@@ -103,9 +118,12 @@ handed into `/chat` context and optionally into `/referral`.
 ## Docs / project conventions
 `SPEC.md` (FR/AC + explicit Out-of-Scope), `PLAN.md`, `TASKS.md`, `TESTS.md`, `CHANGELOG.md`,
 `CONSTITUTION.md` form the workshop paper trail — when you change behavior, keep `CHANGELOG.md`
-and the relevant spec/test docs in step. **Note:** `README.md` still describes the older
-"garden journey" screener; the *current* screener is the storytelling one in
-`phq9-story.config.js` — treat the code as authoritative when they disagree.
+and the relevant spec/test docs in step.
+
+**Privacy copy is load-bearing.** The intake banner, result copy, and README state exactly what
+a professional can see. If you change what's stored or shared, update that copy in the same
+change — the app must never overstate its privacy. (This is why the intake now says answers are
+shared: a referral carries them.)
 
 Branding: the **app** is "MindCheck" with Milo as the mascot; the **`presentation/` deck** is
 branded "Milo" per a specific design brief (warm teal/coral/cream palette, Nunito, lucide line

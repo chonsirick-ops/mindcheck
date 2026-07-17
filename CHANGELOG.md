@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v0.5-portal (in progress)
+
+- Added the **professional portal** at `/pro/`, reachable only from a quiet
+  footer link so the youth-facing app never surfaces it.
+  - **Login** with scrypt-hashed passwords, timing-safe compare, a generic error
+    (so the form can't be used to enumerate professionals), and a per-account
+    attempt throttle. Plus mock institutional SSO, a "forgot password"
+    placeholder, a verified-professionals notice, and a first-login terms gate.
+  - **Dashboard** listing only reference code, urgency, band, requested
+    professional, nickname, age range, gender, elapsed time, and consent status.
+    Filters for urgency / status / consent; sort by most urgent or most recent.
+  - **Case detail** with the PHQ-9 intake responses, an anonymous message channel
+    keyed only to the reference code, Respond / Escalate / Mark resolved /
+    Request more info / private notes, and a visible audit trail.
+  - **Row-level access**: a case is visible only to its requested specialty, the
+    open pool ("no preference"), or whoever it's assigned/escalated to. Anything
+    else returns the same 404 as a nonexistent case, so reference codes can't be
+    probed.
+  - **Consent gate**: contact details are never in the case payload. They come
+    only from `/reveal`, only for a consented case, and only within 5 minutes of
+    a password re-auth — every reveal is audited.
+  - **Notes privacy**: notes stay private to their author until escalation shares
+    the case.
+  - **Sessions**: HttpOnly + SameSite=Strict cookie, 20-minute idle timeout, with
+    a countdown chip so it isn't a surprise.
+- Intake changes to feed the portal:
+  - Added an optional **nickname** ("what should we call you?"), shared even while
+    anonymous so a professional has something friendlier than a code. Labelled
+    nickname-only; the full legal name stays consent-gated.
+  - A referral now carries the **PHQ-9 answers** so the professional can see what
+    was reported. `/score` still adds up and discards — answers are stored only if
+    the person asks for a referral. Intake and result copy were corrected to say
+    so, since they previously claimed only the band was shared.
+- `PORT` is now configurable (defaults to 3000).
+- ⚠️ The portal is prototype auth, not a secure clinical system: hardcoded demo
+  accounts, in-memory state wiped on restart, no tamper-evident audit log, no real
+  license verification, no real SSO, no TLS. It shows the *shape* of consent-gated
+  access control and is not HIPAA/PDPA compliant.
+
 ## v0.4-referral (in progress)
 
 - Reworked the screener into a **storytelling check-in**: the 9 PHQ-9 items are

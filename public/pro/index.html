@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Professional Portal · MindCheck</title>
+  <link rel="stylesheet" href="pro.css" />
+</head>
+<body>
+  <div class="proto-banner" role="note">
+    ⚠️ <strong>Prototype portal.</strong> Demo accounts, synthetic cases, in-memory data — not a real clinical system.
+  </div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <section class="view login-view" id="loginView">
+    <div class="login-card">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true">🩺</span>
+        <span class="brand-name">MindCheck</span>
+        <span class="brand-sub">Professional Portal</span>
+      </a>
+
+      <p class="verify-note">
+        🔒 <strong>Access is limited to verified licensed professionals.</strong>
+        Accounts are issued after license and credential verification. Sharing an
+        account or accessing cases you are not routed is a breach of these terms.
+      </p>
+
+      <form id="loginForm" class="form" novalidate>
+        <label class="field">
+          <span class="label">Work email</span>
+          <input type="email" id="loginEmail" autocomplete="username" required placeholder="you@clinic.org" />
+        </label>
+        <label class="field">
+          <span class="label">Password</span>
+          <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••" />
+        </label>
+
+        <p class="form-error" id="loginError" role="alert" hidden></p>
+
+        <button class="btn btn--primary" id="loginSubmit" type="submit">Sign in</button>
+        <button class="linklike" id="forgotBtn" type="button">Forgot password?</button>
+        <p class="hint" id="forgotHint" hidden>
+          🌱 Not wired up in the prototype. In a real deployment this would send a
+          time-limited reset link to your verified work address — never to a
+          personal one.
+        </p>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <button class="btn btn--sso" id="ssoBtn" type="button">
+        🏫 Continue with institutional SSO
+      </button>
+      <p class="hint">For school &amp; clinic accounts. <strong>Mock SSO</strong> in this prototype — a real one would use your institution's SAML/OIDC identity provider.</p>
+
+      <p class="confidential">
+        All case data is confidential and handled under the platform's privacy
+        obligations (HIPAA in the US; PDPA/GDPR equivalents elsewhere). Access is
+        logged and audited. Young people are referred <strong>anonymously by
+        default</strong> — you will see identifying details only where the person
+        has explicitly consented to share them.
+      </p>
+
+      <details class="demo-creds">
+        <summary>Demo credentials (prototype only)</summary>
+        <p>Password for every demo account: <code>demo1234</code></p>
+        <ul>
+          <li><code>dr.chen@example.org</code> — Psychologist</li>
+          <li><code>dr.rivera@example.org</code> — Psychiatrist (sees escalations)</li>
+          <li><code>s.okafor@example.org</code> — Counselor</li>
+          <li><code>dr.patel@example.org</code> — GP</li>
+          <li>Institutional SSO button — Campus counseling</li>
+        </ul>
+        <p class="hint">Each account sees a different slice of cases — that's the row-level access control.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== TERMS (first login) ===================== -->
+  <section class="view terms-view" id="termsView" hidden>
+    <div class="login-card">
+      <h1 class="h1">Before you start</h1>
+      <p class="muted">Please acknowledge these terms. Shown once per account.</p>
+      <ul class="terms-list">
+        <li>🔒 <strong>Confidentiality.</strong> Case data is confidential and covered by your professional obligations and the platform's privacy terms.</li>
+        <li>🙈 <strong>Anonymous by default.</strong> Most people are referred without any identity. Do not attempt to re-identify them.</li>
+        <li>✅ <strong>Consent-bound access.</strong> Contact details are unlocked only where consent was given, and only for contacting that person about their referral.</li>
+        <li>📋 <strong>Everything is audited.</strong> Every case view and contact reveal is logged against your account.</li>
+        <li>⚠️ <strong>Screening, not diagnosis.</strong> PHQ-9 results are decision support. Clinical judgement remains yours.</li>
+      </ul>
+      <label class="consent-row">
+        <input type="checkbox" id="termsCheck" />
+        <span>I have read and agree to these terms.</span>
+      </label>
+      <button class="btn btn--primary" id="termsSubmit" disabled>Continue to dashboard</button>
+    </div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section class="view dash-view" id="dashView" hidden>
+    <header class="topbar">
+      <a class="brand brand--sm" href="/">
+        <span class="brand-dot" aria-hidden="true">🩺</span>
+        <span class="brand-name">MindCheck</span>
+        <span class="brand-sub">Professional Portal</span>
+      </a>
+      <div class="topbar-right">
+        <span class="session-chip" id="sessionChip" title="Session idle timeout"></span>
+        <span class="acct-chip" id="acctChip"></span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <main class="dash-main" id="dashMain">
+      <div class="dash-head">
+        <div>
+          <h1 class="h1" id="dashTitle">Your cases</h1>
+          <p class="muted" id="dashSub"></p>
+        </div>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter and sort cases">
+        <label class="filter">
+          <span>Urgency</span>
+          <select id="fUrgency">
+            <option value="all">All</option>
+            <option value="crisis">Crisis</option>
+            <option value="high">High</option>
+            <option value="elevated">Elevated</option>
+            <option value="moderate">Moderate</option>
+            <option value="low">Low</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span>Status</span>
+          <select id="fStatus">
+            <option value="all">All</option>
+            <option value="new">New</option>
+            <option value="in_progress">In progress</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span>Consent</span>
+          <select id="fConsent">
+            <option value="all">All</option>
+            <option value="anonymous">Anonymous</option>
+            <option value="consented">Consented</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span>Sort</span>
+          <select id="fSort">
+            <option value="urgent">Most urgent</option>
+            <option value="recent">Most recent</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="caseList" class="case-list" aria-live="polite"></div>
+    </main>
+  </section>
+
+  <!-- ===================== CASE DETAIL ===================== -->
+  <section class="view case-view" id="caseView" hidden>
+    <header class="topbar">
+      <button class="btn btn--ghost btn--sm" id="backBtn">← All cases</button>
+      <div class="topbar-right">
+        <span class="session-chip" id="sessionChip2"></span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn2">Sign out</button>
+      </div>
+    </header>
+    <main class="dash-main" id="caseBody"></main>
+  </section>
+
+  <!-- Re-auth modal for sensitive views -->
+  <div class="modal-overlay" id="reauthOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="reauthTitle">
+    <div class="modal">
+      <p class="modal-title" id="reauthTitle">🔒 Confirm it's you</p>
+      <p class="muted">Contact details are a sensitive view. Please re-enter your password to unlock them for the next few minutes.</p>
+      <label class="field">
+        <span class="label">Password</span>
+        <input type="password" id="reauthPassword" autocomplete="current-password" />
+      </label>
+      <p class="form-error" id="reauthError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" id="reauthCancel" type="button">Cancel</button>
+        <button class="btn btn--primary" id="reauthSubmit" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="pro.js"></script>
+</body>
+</html>

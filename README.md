@@ -33,9 +33,10 @@ private, low-stigma check-in can be a first step toward getting help.
   interrupt immediately.
 - 🌸 **Adorable, calming design** — soft pastels, rounded cards, and a cute cloud
   mascot ("Milo"). Accessible, responsive, and `prefers-reduced-motion` aware.
-- 🔒 **Private by default** — no login or personal data needed to screen; scores
-  are computed on the server and not stored; no advertising; no third-party
-  sharing.
+- 🔒 **Private by default** — no login or personal data needed to screen; a
+  check-in is scored on the server and discarded; no advertising; no third-party
+  sharing. Your answers are only ever kept if *you* ask for a referral, and then
+  only so the professional you asked for can see what you reported.
 - 💛 **Safety-first results** — a band + guidance appear after the check-in, and a
   calm-but-serious crisis overlay is shown whenever PHQ-9 item 9 is endorsed
   **or** the score is high.
@@ -57,6 +58,55 @@ private, low-stigma check-in can be a first step toward getting help.
 - 💬 **Wall of kind words** — a running ticker of short supportive messages.
   MindCheck's own rotating set of kind words is always shown, so the wall is never
   empty, with anyone else's added on top.
+- 🩺 **Professional portal** (`/pro/`) — a separate, deliberately understated
+  door for verified professionals: login, a case list filtered to their
+  specialty, and a case detail view where contact details stay locked behind
+  consent **and** a password re-auth. See below.
+
+## Professional Portal
+
+Reached only from a quiet footer link — the youth-facing app never advertises it.
+
+- **Login** — email + password (scrypt-hashed, timing-safe compare, generic error
+  so the form can't enumerate accounts, per-account throttle), a mock
+  institutional SSO button, a "forgot password" placeholder, a
+  verified-professionals notice, and a confidentiality statement. First login
+  shows a one-time terms acknowledgment.
+- **Dashboard** — reference code, urgency, band, requested professional type,
+  nickname, age range, gender, time since submission, and an Anonymous vs
+  Consented badge. Filter by urgency / status / consent; sort by most urgent or
+  most recent.
+- **Case detail** — intake PHQ-9 responses, an anonymous message channel keyed
+  only to the reference code, Respond / Escalate / Mark resolved / Request more
+  info, private notes, and a visible audit trail.
+- **Row-level access** — a professional sees a case only when it matches their
+  specialty, was left open to any specialty, or is assigned/escalated to them.
+  Anything else 404s (the same response as a nonexistent case, so reference codes
+  can't be probed).
+- **Consent gate** — contact details never travel in the case payload. They are
+  returned only by `POST /api/pro/cases/:code/reveal`, only for a consented case,
+  and only within 5 minutes of a password re-auth. Every reveal is audited.
+- **Notes privacy** — your notes are yours until the case is escalated or shared.
+- **Session** — 20-minute idle timeout, HttpOnly + SameSite=Strict cookie.
+
+### Demo accounts
+
+Password for all: `demo1234` (override with `PRO_DEMO_PASSWORD`). Each sees a
+different slice of cases — that's the row-level access control in action.
+
+| Email | Role |
+| --- | --- |
+| `dr.chen@example.org` | Psychologist |
+| `dr.rivera@example.org` | Psychiatrist (receives escalations) |
+| `s.okafor@example.org` | Counselor |
+| `dr.patel@example.org` | GP |
+| *(SSO button)* | Campus counseling |
+
+> ⚠️ **The portal is a prototype, not a secure clinical system.** Accounts are
+> hardcoded, all state is in-memory and wiped on restart, the audit log isn't
+> tamper-evident, there's no real license verification, no real SSO, and no TLS.
+> It demonstrates the *shape* of consent-gated access control — it is not
+> HIPAA/PDPA compliant. Never put real patient data in it.
 
 ### Clinical integrity
 
@@ -90,8 +140,9 @@ npm install
 npm start
 ```
 
-Then open <http://localhost:3000>. It runs fine **without** an API key (companion
-uses the offline fallback).
+Then open <http://localhost:3000> (professional portal at
+<http://localhost:3000/pro/>). Set `PORT` to run somewhere else. It runs fine
+**without** an API key (companion uses the offline fallback).
 
 There is **no build step, linter, or test runner** for the app. `TESTS.md` holds
 **manual** scenario tests (T01–T12) to run by hand against the app — there is no
@@ -119,6 +170,12 @@ All routes are JSON. State is in-memory and cleared on restart.
 | `POST /chat` | Gemini proxy for Milo; holds the key, injects persona + check-in context. |
 | `POST /referral` | Consent-gated referral request → reference code + professional's view. |
 | `GET`/`POST` `/comments` | The wall of kind words ticker. |
+| `POST /api/pro/login` · `/sso` · `/logout` | Portal auth. |
+| `GET /api/pro/me` · `POST /accept-terms` · `/reauth` | Session, terms gate, re-auth. |
+| `GET /api/pro/cases` | Case list, filtered by row-level access. |
+| `GET /api/pro/cases/:code` | Case detail. Logs a view. Never includes contact. |
+| `POST /api/pro/cases/:code/reveal` | Contact details — consent + fresh re-auth only. |
+| `POST /api/pro/cases/:code/action` | Respond / escalate / resolve / assign / note. |
 
 ## Demo Flow
 
@@ -160,5 +217,7 @@ All routes are JSON. State is in-memory and cleared on restart.
   - `index.html`, `app.js` (ES module), `styles.css`, `story.css`
   - `phq9-story.config.js` — the screener **content**: scenes, scale, frame.
     **Edit screener wording here, not in `app.js`.**
+  - `pro/` — the professional portal (`index.html`, `pro.css`, `pro.js`), served
+    at `/pro/`. Never decides access itself; the server is authoritative.
 - `presentation/` — a **separate npm project**: a Slidev deck about the app.
 - `deck/`, `logo/` — exported decks and mascot/logo source art.
